@@ -59,6 +59,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      - name: Esperar disponibilidad del artefacto en Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for attempt in $(seq 1 30); do
+            COUNT=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages") ] | length')
+            if [ "$COUNT" -gt 0 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::GitHub aun no expone el artefacto recien cargado."
+          exit 1
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
