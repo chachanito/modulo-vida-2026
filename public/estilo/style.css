@@ -1332,7 +1332,7 @@ body {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .stats-grid {
         grid-template-columns: 1fr;
     }
@@ -1342,11 +1342,11 @@ body {
         padding: 20px 15px;
         max-width: 100%;
     }
-    
+
     .file-drop-area {
         padding: 25px 15px;
     }
-    
+
     .file-msg, .file-msg-oscu, .file-msg-ayasa {
         font-size: 13px;
     }
@@ -1373,7 +1373,7 @@ body {
     .header-module h1 {
         font-size: 22px;
     }
-    
+
     .inicio-header h1 {
         font-size: 22px;
     }
@@ -1934,7 +1934,7 @@ a.active .nav-badge {
     color: #f1f5f9 !important;
 }
 
-.theme-dark label, 
+.theme-dark label,
 .theme-dark .u-label,
 .theme-dark .u-oscu-label {
     color: #cbd5e1 !important;
@@ -1946,8 +1946,8 @@ a.active .nav-badge {
     border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
-.theme-dark input, 
-.theme-dark select, 
+.theme-dark input,
+.theme-dark select,
 .theme-dark textarea {
     background: #1e293b !important;
     border-color: #334155 !important;
@@ -2602,7 +2602,7 @@ a.active .nav-badge {
 }
 
 /* SIDEBAR COLLAPSE LOGIC (MODO MINI) */
-.layout { 
+.layout {
     align-items: flex-start !important;
     display: flex;
 }
@@ -2699,7 +2699,7 @@ a.active .nav-badge {
 }
 
 /* Ajuste de links en modo mini */
-.layout.sidebar-collapsed .sidebar a, 
+.layout.sidebar-collapsed .sidebar a,
 .layout.sidebar-collapsed .menu-title {
     justify-content: center;
     padding: 15px 0;

@@ -1,25 +1,28 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="auth-pending auth-validating">
 <head>
   <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://eqpbydntbreruahbfzle.supabase.co wss://eqpbydntbreruahbfzle.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:">
+<meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Cotizador de responsabilidad civil para flotas de transporte.">
   <title>Cotizador RC Transporte</title>
   <!-- Carga la navegacion, los datos, el motor de calculo y los estilos del modulo. -->
-  <script src="public/js/pages/theme.js?v=20261124-16"></script>
-  <script src="public/js/pages/navigation.js?v=20261125-1058" defer></script>
-  <script src="public/js/cotizador_rc_core.js" defer></script>
-  <script src="public/js/data/rc_vehicle_catalog.js" defer></script>
-  <script src="public/js/modules/cotizador_rc.js" defer></script>
-  <link rel="stylesheet" href="public/estilo/navigation.css?v=20261124-16">
-  <link rel="stylesheet" href="public/estilo/pages.css?v=20261124-16">
-  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc.css">
-  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_dark.css">
-  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_layout.css">
-  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_print.css">
-  <link rel="stylesheet" href="public/estilo/page-headers.css?v=20261124-16">
+  <script src="public/js/pages/theme.js?v=20261130043359966"></script>
+    <script defer src="public/js/config/modules.js?v=20261130043359966"></script>
+  <script src="public/js/pages/navigation.js?v=20261130043359966" defer></script>
+  <script src="public/js/core/cotizador_rc_core.js?v=20261130043359966" defer></script>
+  <script src="public/js/data/rc_vehicle_catalog.js?v=20261130043359966" defer></script>
+  <link rel="stylesheet" href="public/estilo/navigation.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/pages.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_dark.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_layout.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/modules/cotizador_rc_print.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/page-headers.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/components/auth.css?v=20261130043359966">
 </head>
-<body>
+<body data-required-permission="cotizador_rc">
   <!-- Navegacion compartida y acceso al cotizador. -->
   <nav class="app-nav" aria-label="Herramientas principales">
     <a class="app-nav__brand" href="index.html">Herramientas Vida</a>
@@ -177,9 +180,9 @@
 
     <!-- Plantilla que JavaScript completa para imprimir o guardar como PDF. -->
     <article class="rc-quote" aria-label="Cotización imprimible">
-      <img class="rc-quote-watermark" src="public/images/swaden-logo.png" alt="" aria-hidden="true">
+      <img class="rc-quote-watermark" src="public/images/swaden-logo.png?v=20261130043359966" alt="" aria-hidden="true">
       <figure class="rc-quote-illustration">
-        <img src="public/images/rc-vehicles-header.png" alt="Ilustraciones de transporte escolar, bus y furgoneta">
+        <img src="public/images/rc-vehicles-header.png?v=20261130043359966" alt="Ilustraciones de transporte escolar, bus y furgoneta">
       </figure>
 
       <!-- Identidad de la cotizacion y fechas de validez. -->
@@ -293,5 +296,12 @@
     &copy; Copyright 2026, Todos los derechos reservados<br>
     <strong>Cristian Heredia</strong> · Emisión Nacional
   </footer>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+  <script defer src="public/js/config/supabase.js?v=20261130043359966"></script>
+  <script defer src="public/js/services/private-storage.js?v=20261130043359966"></script>
+<script defer src="public/js/services/admin-mfa.js?v=20261130043359966"></script>
+<script defer src="public/js/services/auth.js?v=20261130043359966"></script>
+  <script defer src="public/js/services/catalog-repository.js?v=20261130043359966"></script>
+  <script defer src="public/js/modules/cotizador_rc.js?v=20261130043359966"></script>
 </body>
 </html>

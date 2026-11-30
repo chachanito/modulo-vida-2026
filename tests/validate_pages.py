@@ -13,8 +13,18 @@ PUBLISHED_PAGES = (
     "cotizador.html",
     "cotizador-productos-cerrados.html",
     "macro-pesados.html",
+    "usuarios.html",
 )
+MODULE_PERMISSIONS = {
+    "index.html": "justificador",
+    "cruce-datos.html": "cruce_datos",
+    "cotizador.html": "cotizador_rc",
+    "cotizador-productos-cerrados.html": "productos_cerrados",
+    "macro-pesados.html": "macro_pesados",
+    "usuarios.html": "usuarios",
+}
 CRUCE_STYLES = (
+    "public/estilo/components/auth.css",
     "public/estilo/modules/cruce-datos/base.css",
     "public/estilo/modules/cruce-datos/theme.css",
     "public/estilo/modules/cruce-datos/data-input.css",
@@ -22,6 +32,7 @@ CRUCE_STYLES = (
     "public/estilo/modules/cruce-datos/documents.css",
 )
 CRUCE_SCRIPTS = (
+    "public/js/domain/reconciliation.js",
     "public/js/modules/cruce-datos/core.js",
     "public/js/modules/cruce-datos/policies.js",
     "public/js/modules/cruce-datos/parameters.js",
@@ -30,10 +41,26 @@ CRUCE_SCRIPTS = (
     "public/js/modules/cruce-datos/exports-workspace.js",
     "public/js/modules/cruce-datos/documents.js",
 )
+CRUCE_AUTH_SCRIPTS = (
+    "public/js/config/supabase.js",
+    "public/js/services/auth.js",
+)
 REQUIRED_ASSETS = (
+    "public/js/domain/productos-cerrados.js",
+    "public/js/services/product-parameters-repository.js",
+    "public/estilo/modules/productos-cerrados-parameters.css",
+    "public/js/config/modules.js",
+    "public/js/services/users-repository.js",
+    "public/js/core/policy-validation.js",
+    "public/js/services/private-storage.js",
+    "public/js/services/admin-mfa.js",
+    "public/js/services/catalog-repository.js",
     "public/estilo/design-system.css",
+    "public/estilo/modules/usuarios.css",
     *CRUCE_STYLES,
     "public/js/pages/navigation.js",
+    "public/js/modules/usuarios.js",
+    *CRUCE_AUTH_SCRIPTS,
     "public/js/vendor/jszip-3.10.1.min.js",
     *CRUCE_SCRIPTS,
     "public/js/data/macro_pesados_catalog.js",
@@ -47,24 +74,46 @@ REQUIRED_ASSETS = (
 )
 REQUIRED_SCRIPT_SEQUENCES = {
     "cruce-datos.html": (
+        *CRUCE_AUTH_SCRIPTS,
         "public/js/vendor/jszip-3.10.1.min.js",
         *CRUCE_SCRIPTS,
+    ),
+    "usuarios.html": (
+        *CRUCE_AUTH_SCRIPTS,
+        "public/js/services/users-repository.js",
+        "public/js/modules/usuarios.js",
     ),
     "macro-pesados.html": (
         "public/js/data/macro_pesados_catalog.js",
         "public/js/modules/macro_pesados.js",
     ),
     "cotizador-productos-cerrados.html": (
+        "public/js/domain/productos-cerrados.js",
+        "public/js/services/product-parameters-repository.js",
         "public/js/data/productos_cerrados_catalog.js",
+        "public/js/services/catalog-repository.js",
         "public/js/modules/cotizador_productos_cerrados.js",
     ),
 }
 REQUIRED_ELEMENT_IDS = {
+    "cotizador-productos-cerrados.html": (
+        "tabCotizador", "tabParametros", "quoteTab", "settingsTab",
+        "paramsConnectionStatus", "parametersQuoteNotice", "configCoverageRows",
+        "configDeductibleRows", "saveParams", "reloadParams",
+    ),
     "cruce-datos.html": (
+        "authGate",
+        "authLoginForm",
         "actualPaste",
         "anteriorPaste",
         "policySearchInput",
         "fichaPdfUpload",
+    ),
+    "usuarios.html": (
+        "authGate",
+        "authLoginForm",
+        "userForm",
+        "usersTableBody",
     ),
 }
 
@@ -142,6 +191,19 @@ def main():
         navigation_text = navigation_source.read_text(encoding="utf-8")
         if "fetch('version.json', { cache: 'no-store' })" not in navigation_text:
             errors.append("La navegacion no consulta version.json sin cache")
+        if "window.ERPModules" not in navigation_text:
+            errors.append("La navegacion no utiliza el registro compartido de modulos")
+
+    registry_path = root / "public/js/config/modules.js"
+    if registry_path.is_file():
+        match = re.search(r"const definitions = (\[[\s\S]*?\n  \]);", registry_path.read_text(encoding="utf-8"))
+        try:
+            definitions = json.loads(match.group(1)) if match else []
+            actual_permissions = {entry["route"]: entry["id"] for entry in definitions}
+            if actual_permissions != MODULE_PERMISSIONS:
+                errors.append("El registro compartido no contiene todos los permisos y rutas requeridos")
+        except (ValueError, KeyError, TypeError):
+            errors.append("El registro compartido de modulos no es valido")
 
     cruce_text = "".join(
         (root / asset).read_text(encoding="utf-8")
@@ -169,6 +231,15 @@ def main():
     for html_path in root.rglob("*.html"):
         parser = LocalReferences()
         parser.feed(html_path.read_text(encoding="utf-8"))
+        if html_path.parent == root and html_path.name in PUBLISHED_PAGES:
+            scripts = [urlsplit(value).path for value in parser.scripts]
+            try:
+                registry_index = scripts.index("public/js/config/modules.js")
+                navigation_index = scripts.index("public/js/pages/navigation.js")
+                if registry_index >= navigation_index:
+                    errors.append(f"{html_path.name} carga el registro despues de la navegacion")
+            except ValueError:
+                errors.append(f"{html_path.name} no carga registro y navegacion compartidos")
         if html_path.parent == root and html_path.name in PUBLISHED_PAGES and expected_nav_version:
             expected_navigation = f"public/js/pages/navigation.js?v={expected_nav_version}"
             if expected_navigation not in parser.scripts:

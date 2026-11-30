@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   // Conecta el motor de calculo, el catalogo y los controles visibles del cotizador.
   const core = globalThis.CotizadorRC;
@@ -7,7 +7,13 @@
   const money = new Intl.NumberFormat('es-EC', { style:'currency', currency:'USD' });
   const number = new Intl.NumberFormat('es-EC');
   const addButton = $('rc-add');
-  const catalog = globalThis.RCVehicleCatalog || {};
+  const localCatalog = globalThis.RCVehicleCatalog || {};
+  const catalog = window.ERPCatalogs
+    ? await window.ERPCatalogs.loadRcVehicles(localCatalog)
+    : localCatalog;
+  const catalogNotice = window.ERP_CATALOG_SOURCE?.source === 'supabase'
+    ? ' Catálogo sincronizado con Supabase.'
+    : ' Catálogo local de respaldo.';
   const brands = Object.keys(catalog);
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length:currentYear - 1998 + 1 }, (_, index) => String(currentYear - index));
@@ -157,6 +163,9 @@
     const status = $('rc-status');
     status.className = 'rc-notice ' + (hasIncomplete || result.vehicleCount === 0 ? 'is-warn' : 'is-good');
     status.textContent = rows.children.length >= core.MAX_VEHICLES ? `Máximo ${core.MAX_VEHICLES} vehículos, como en el Excel.` : hasIncomplete ? `Verifica marca, modelo, año (1998–${currentYear}), placa AAA1234, pasajeros y PRIMA NETA por pasajero. Solo se suman filas válidas.` : result.vehicleCount ? `${result.vehicleCount} vehículos con prima calculada.` : 'Completa marca, modelo, año, placa, pasajeros y PRIMA NETA por pasajero para calcular.';
+    if (catalogNotice && !status.textContent.includes(catalogNotice.trim())) {
+      status.textContent += catalogNotice;
+    }
     renderQuote(result);
   }
   // Actualiza la plantilla imprimible con los datos del cliente y los resultados.

@@ -208,19 +208,6 @@ function ci(v) {
     .replace(/\.0$/, "")
     .replace(/\s/g, "");
   return s;
-} /* VALIDACIÓN DE CÉDULA V11: réplica del validador Excel aportado.
-   El estado CORRECTO corresponde a 10 dígitos numéricos y módulo 10 coincidente.
-   No se restringe la tercera posición a 0–5: la fórmula Excel de referencia
-   considera correctos números cuyo tercer dígito es 6 (ej. 1761426459).
-   CORRECTO no acredita existencia o vigencia administrativa del documento. */
-function validCI(s) {
-  if (!/^\d{10}$/.test(s)) return false;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) {
-    let n = Number(s[i]) * (i % 2 ? 1 : 2);
-    sum += n > 9 ? n - 9 : n;
-  }
-  return (10 - (sum % 10)) % 10 === Number(s[9]);
 }
 function dateISO(v) {
   if (v == null || v === "") return "";
@@ -233,31 +220,6 @@ function dateISO(v) {
   if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
   let m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
-}
-function age(b, c) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(b)) return null;
-  let [y, m, d] = b.split("-").map(Number),
-    [cy, cm, cd] = c.split("-").map(Number);
-  let birth = new Date(Date.UTC(y, m - 1, d));
-  if (
-    birth.getUTCFullYear() !== y ||
-    birth.getUTCMonth() !== m - 1 ||
-    birth.getUTCDate() !== d ||
-    b > c
-  )
-    return null;
-  let yy = cy - y,
-    mm = cm - m,
-    dd = cd - d;
-  if (dd < 0) {
-    mm--;
-    dd += new Date(Date.UTC(cy, cm - 1, 0)).getUTCDate();
-  }
-  if (mm < 0) {
-    yy--;
-    mm += 12;
-  }
-  return [yy, mm, dd];
 }
 const zipEntries = async (file) => {
   const zip = await JSZip.loadAsync(file),
@@ -516,64 +478,6 @@ function parsePastedUsd(value) {
   if (digitsAfter === 3 && /^\d{1,3}(?:[.,]\d{3})+$/.test(raw))
     return Number(raw.replace(/[.,]/g, ""));
   return NaN;
-}
-/* V22: resumen de observaciones exclusivamente para pantalla y exportación.
-   La evaluación, prioridades, totales y condiciones siguen sin cambios.
-   El detalle original se conserva por separado para filtros de múltiples causas. */
-function observacionBreve(decision, obs, errors, req) {
-  if (decision === "APTO PARA CARGA") return "OK SIN NOVEDADES";
-  if (decision === "SUPERA LA EDAD MÁXIMA DE INGRESO")
-    return "SUPERA LA EDAD MÁXIMA DE INGRESO";
-  if (decision === "NO PERMITE INGRESOS NUEVOS")
-    return "NO PERMITE INGRESOS NUEVOS";
-  if (decision === "SUPERA EL LÍMITE DE CRÉDITO") {
-    const etiquetas = obs
-      .filter((x) => x.startsWith("APLICA LÍMITE ESPECIAL POR EDAD - "))
-      .map((x) => x.slice("APLICA LÍMITE ESPECIAL POR EDAD - ".length).trim())
-      .filter(Boolean);
-    return etiquetas.length
-      ? [...new Set(etiquetas)].join(" | ")
-      : "SUPERA EL LÍMITE DE CRÉDITO";
-  }
-  if (decision === "OTRAS VALIDACIONES / REVISAR")
-    return [...new Set(errors)].join(" | ") || "REVISAR DATOS";
-  if (decision === "PENDIENTE DE REQUISITOS")
-    return (
-      [...new Set(req.filter(Boolean))].join(" | ") || "PENDIENTE DE REQUISITOS"
-    );
-  return (
-    [...new Set([...errors, ...req].filter(Boolean))].join(" | ") ||
-    "OK SIN NOVEDADES"
-  );
-}
-/* V28: presentación informativa de requisitos superados. NO altera el motor ni la decisión.
-   Si el total ya supera el extremo superior de una franja documental, conserva el
-   requisito iniciado al alcanzar su umbral mínimo. En permanencias no vuelve a
-   solicitar documentos cuyo umbral ya se alcanzó en el período anterior. */
-function requisitosParaMostrar(p, global, old, isNew, variation, ageParts) {
-  if (!isNew && variation !== "AUMENTO") return [];
-  const out = [];
-  for (const r of p.guarantees) {
-    const lo = Math.round(r.from * 100),
-      hi = Math.round(r.to * 100);
-    if (global > hi && global >= lo && (isNew || old < lo) && r.obs.trim())
-      out.push(r.obs.trim());
-  }
-  if (ageParts)
-    for (const r of p.combined) {
-      const lo = Math.round(r.amountFrom * 100),
-        hi = Math.round(r.amountTo * 100);
-      if (
-        global > hi &&
-        global >= lo &&
-        (isNew || old < lo) &&
-        cmpAge(ageParts, [r.fromY, r.fromM, r.fromD]) >= 0 &&
-        cmpAge(ageParts, [r.toY, r.toM, r.toD]) <= 0 &&
-        r.obs.trim()
-      )
-        out.push(r.obs.trim());
-    }
-  return [...new Set(out)];
 }
 /* V28: observaciones visibles, prioridad de límite primero y luego requisitos.
    No modifica los errores, requisitos originales ni la decisión de carga. */

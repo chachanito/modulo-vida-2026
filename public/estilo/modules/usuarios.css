@@ -1,0 +1,108 @@
+/* Variables por pagina y tema: formulario y tabla comparten el mismo contraste. */
+#usersPage {
+  --users-bg: #f4f7fa; --users-surface: #fff; --users-soft: #f7f9fb;
+  --users-ink: #20374b; --users-muted: #607486; --users-line: #dfe7ee;
+  --users-accent: #13796c; --users-accent-soft: #e8f5f0; --users-danger: #b33040;
+  min-height: 100vh; margin: 0; background: var(--users-bg); color: var(--users-ink);
+  font-family: "Segoe UI", system-ui, sans-serif; color-scheme: light;
+}
+.theme-dark #usersPage {
+  --users-bg: #101a27; --users-surface: #172536; --users-soft: #1c2e41;
+  --users-ink: #e4edf5; --users-muted: #a5b6c7; --users-line: #32465c;
+  --users-accent: #79d9c1; --users-accent-soft: #1c3c3b; --users-danger: #ffa3ae;
+  color-scheme: dark;
+}
+#usersPage * { box-sizing: border-box; }
+#usersPage [hidden] { display: none !important; }
+#usersPage button, #usersPage input, #usersPage select { font: inherit; }
+#usersPage .users-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin: 0; padding: 30px 28px; border: 0; border-bottom: 1px solid var(--users-line);
+  border-radius: 0; color: var(--users-ink); background: var(--users-surface); box-shadow: none;
+}
+#usersPage .users-header h1 { margin: 0; color: var(--users-ink); font-size: 28px; font-weight: 650; line-height: 1.2; letter-spacing: -.03em; }
+#usersPage .users-header p { margin: 8px 0 0; color: var(--users-muted); font-size: 13px; }
+#usersPage .users-header__side { display: flex; align-items: center; gap: 16px; }
+#usersPage .users-total { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 12px; padding: 12px 16px; border: 1px solid var(--users-line); border-radius: 10px; background: var(--users-soft); }
+#usersPage .users-total span { color: var(--users-muted); font-size: 12px; }
+#usersPage .users-total strong { grid-column: 2; grid-row: 1 / 3; color: var(--users-ink); font-size: 26px; line-height: 1; font-weight: 650; }
+#usersPage .users-total small { color: var(--users-accent); font-size: 11px; }
+#usersPage .users-header .auth-user { margin: 0; }
+#usersPage .users-layout { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); align-items: start; gap: 24px; max-width: 1560px; margin: 0 auto; padding: 28px; }
+#usersPage .users-card { min-width: 0; padding: 24px; border: 1px solid var(--users-line); border-radius: 12px; background: var(--users-surface); box-shadow: none; }
+#usersPage .users-card__heading, #usersPage .users-list__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--users-line); }
+#usersPage .users-card h2 { margin: 0; color: var(--users-ink); font-size: 16px; font-weight: 650; }
+#usersPage .users-card p { margin: 6px 0 0; color: var(--users-muted); font-size: 12px; line-height: 1.6; }
+#usersPage .users-form { margin-top: 20px; }
+#usersPage .users-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px 14px; }
+#usersPage .users-form label { display: grid; gap: 7px; color: var(--users-ink); font-size: 12px; font-weight: 600; }
+#usersPage .users-form input:not([type="checkbox"]), #usersPage .users-form select { width: 100%; min-width: 0; height: 42px; padding: 10px; border: 1px solid var(--users-line); border-radius: 8px; outline: 0; box-shadow: none; color: var(--users-ink); background: var(--users-surface); font-size: 13px; }
+#usersPage .users-form input:focus, #usersPage .users-form select:focus { border-color: var(--users-accent); outline: 2px solid var(--users-accent-soft); outline-offset: 1px; }
+#usersPage .users-form input:disabled { color: var(--users-muted); background: var(--users-soft); }
+#usersPage .users-form input::placeholder { color: var(--users-muted); }
+#usersPage .users-form label small { color: var(--users-muted); font-size: 11px; font-weight: 400; line-height: 1.5; }
+#usersPage .users-form .password-toggle { color: var(--users-muted); background: transparent; border: 0; box-shadow: none; }
+#usersPage .users-form .users-active { display: flex; grid-column: 1 / -1; align-items: center; gap: 8px; min-height: 24px; }
+#usersPage input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #168371; }
+#usersPage .permissions-fieldset { min-width: 0; margin: 24px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--users-line); }
+#usersPage .permissions-fieldset > legend { padding: 0 8px 0 0; color: var(--users-ink); font-size: 12px; font-weight: 600; }
+#usersPage .permissions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px 18px; }
+#usersPage .permission-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+#usersPage .permission-group > legend { margin: 0 0 8px; padding: 0; color: var(--users-muted); font-size: 12px; font-weight: 650; }
+#usersPage .permissions-grid label { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: center; gap: 7px; padding: 5px 0; cursor: pointer; font-size: 12px; font-weight: 400; line-height: 1.5; }
+#usersPage .permissions-grid input[type="checkbox"] { width: 14px; height: 14px; }
+#usersPage .permissions-grid .permission-child { margin-left: 7px; padding-left: 14px; border-left: 1px solid var(--users-line); color: var(--users-muted); font-size: 11px; }
+#usersPage .permission-group .permission-group__note { margin: 6px 0 0; font-size: 10px; line-height: 1.6; }
+#usersPage .permissions-grid label:has(input:disabled) { cursor: default; }
+#usersPage .users-form__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+#usersPage .users-button, #usersPage .user-edit { min-height: 38px; padding: 9px 14px; border: 1px solid var(--users-line); border-radius: 8px; color: var(--users-ink); background: var(--users-surface); box-shadow: none; cursor: pointer; font-size: 12px; font-weight: 600; }
+#usersPage .users-button--primary { color: #fff; border-color: #13796c; background: #13796c; }
+#usersPage .users-button:hover:not(:disabled), #usersPage .user-edit:hover:not(:disabled) { color: var(--users-accent); border-color: var(--users-accent); background: var(--users-accent-soft); box-shadow: none; }
+#usersPage .users-button--primary:hover:not(:disabled) { color: #fff; background: #10675d; }
+#usersPage button:focus-visible, #usersPage summary:focus-visible { outline: 2px solid var(--users-accent); outline-offset: 3px; }
+#usersPage .users-button:disabled, #usersPage .user-edit:disabled { cursor: wait; opacity: .6; }
+#usersPage .users-status { min-height: 18px; margin-top: 12px; color: var(--users-muted); }
+#usersPage .users-status:empty { min-height: 0; margin: 0; }
+#usersPage .users-status.is-error { color: var(--users-danger); }
+#usersPage .users-status.is-success { color: var(--users-accent); }
+#usersPage .users-table-wrap { overflow-x: auto; margin-top: 18px; }
+#usersPage .users-table { width: 100%; border-collapse: collapse; border: 0; font-size: 12px; }
+/* La hoja compartida usa !important para las cabeceras de todas las tablas. */
+#usersPage .users-table th { padding: 12px 10px; border: 0; border-bottom: 1px solid var(--users-line); color: var(--users-muted) !important; background: var(--users-soft) !important; text-align: left; text-transform: none; font-size: 11px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+#usersPage .users-table td { padding: 16px 10px; border: 0; border-bottom: 1px solid var(--users-line); color: var(--users-ink); vertical-align: top; }
+#usersPage .users-table tbody tr, #usersPage .users-table tbody tr:nth-child(even) { background: var(--users-surface); }
+#usersPage .users-table tbody tr:hover { background: var(--users-soft); }
+#usersPage .users-table tbody tr:last-child td { border-bottom: 0; }
+#usersPage .user-identity strong, #usersPage .user-identity small { display: block; }
+#usersPage .user-identity strong { font-weight: 600; overflow-wrap: anywhere; }
+#usersPage .user-identity small { margin-top: 5px; color: var(--users-muted); font-size: 11px; }
+#usersPage .user-badge { display: inline-block; padding: 4px 7px; border-radius: 5px; color: var(--users-ink); background: var(--users-soft); font-size: 11px; text-transform: capitalize; }
+#usersPage .user-badge--admin { color: var(--users-accent); background: var(--users-accent-soft); }
+#usersPage .users-table td.user-state { color: var(--users-accent); font-weight: 600; }
+#usersPage .users-table td.user-state--off { color: var(--users-danger); }
+#usersPage .user-permissions { min-width: 100px; max-width: 190px; }
+#usersPage .user-permissions summary { color: var(--users-muted); cursor: pointer; white-space: nowrap; }
+#usersPage .user-permissions ul { margin: 12px 0 0; padding-left: 16px; color: var(--users-ink); font-size: 11px; line-height: 1.7; }
+#usersPage .user-edit { min-height: 32px; padding: 6px 10px; }
+#usersPage .users-empty { padding: 32px 12px; color: var(--users-muted); text-align: center; }
+@media (max-width: 1100px) {
+  #usersPage .users-layout { grid-template-columns: 1fr; }
+  #usersPage .users-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #usersPage .users-header { align-items: flex-start; padding: 24px 16px; gap: 14px; }
+  #usersPage .users-header h1 { font-size: 25px; }
+  #usersPage .users-total { min-width: 100px; flex-shrink: 0; padding: 10px; gap: 2px 8px; }
+  #usersPage .users-total span { font-size: 10px; }
+  #usersPage .users-total strong { font-size: 22px; }
+  #usersPage .users-layout { padding: 16px; gap: 16px; }
+  #usersPage .users-card { padding: 18px; }
+  #usersPage .users-form__grid { grid-template-columns: 1fr; }
+  #usersPage .users-list__heading { align-items: flex-start; }
+  #usersPage .users-button { white-space: nowrap; }
+  #usersPage .users-form__actions .users-button { width: 100%; }
+  #usersPage .users-table { min-width: 490px; }
+}
+@media (max-width: 360px) {
+  #usersPage .permissions-grid { grid-template-columns: 1fr; gap: 20px; }
+}

@@ -1,0 +1,45 @@
+/* V46: dos pestañas y editor de parámetros */
+/* ======================================================================
+   05 · PESTAÑAS COTIZADOR / PARAMETRIZACIÓN
+   ====================================================================== */
+.app-tabs{display:flex;gap:8px;max-width:1300px;margin:14px auto 0;padding:0 15px;border-bottom:1px solid #d6e1ea}
+.tab-button{border-radius:9px 9px 0 0;background:#e8eef4;color:#254c69;border:1px solid #d4e0e9;border-bottom:0;margin:0;font-weight:700;padding:12px 21px;font-size:13px}
+.tab-button.active{background:#fff;color:#0c527a;border-top:3px solid #e6ab12;padding-top:10px}
+#tabParametros[hidden],#quoteTab[hidden],#settingsTab[hidden],#pTonnageWrap[hidden]{display:none!important}
+#settingsTab .pane{border-radius:10px}
+.config-intro>p{color:#4c6376;font-size:13px;line-height:1.6}
+.param-tonnage{max-width:390px;margin-top:14px}
+/* ======================================================================
+   06 · TABLAS EDITABLES DE PARAMETRIZACIÓN
+   ====================================================================== */
+.config-table{min-width:1100px;table-layout:auto;border-collapse:separate;border-spacing:0 5px}
+.config-table th{background:#eaf1f8;border:0;color:#214b68;font-size:11px;padding:12px 6px}
+.config-table td{background:#f8fbfd;border-top:1px solid #dfe8ee;border-bottom:1px solid #dfe8ee;border-left:0;border-right:0;padding:7px 5px}
+.config-table td:first-child{border-left:1px solid #dfe8ee;border-radius:7px 0 0 7px}
+.config-table td:last-child{border-right:1px solid #dfe8ee;border-radius:0 7px 7px 0}
+.config-table input:not([type=checkbox]){font-size:12px;padding:8px;border:1px solid #c9d6df;border-radius:5px;min-width:70px}
+.config-table input[type=checkbox]{width:20px;height:20px;accent-color:#167a59;display:block;margin:auto}
+.config-table input:disabled{background:#e9eff3;color:#6a7885;cursor:not-allowed}
+.config-table .num-param{width:115px;text-align:right;}
+.config-table .code-param{width:62px;min-width:62px!important;text-align:center;font-weight:700}
+.config-table .desc-param{width:225px}
+.config-table .note-param{width:230px}
+.config-table .del-param{background:#fbe9e9;color:#a72c32;padding:7px 10px}
+.config-table .del-param:disabled{background:#eee;color:#aaa;cursor:not-allowed}
+.config-hint{font-size:11px;color:#66798a;line-height:1.5;margin-top:12px}
+.config-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.config-actions .config-hint{width:100%;margin:4px 0 0}
+#saveFeedback{font-weight:700}
+@media print{.app-tabs,#settingsTab{display:none!important}#quoteTab,#quoteTab[hidden]{display:block!important}}
+
+.app-tabs { max-width: none; margin-left: 0; margin-right: 0; }
+.app-tabs [hidden] { display: none !important; }
+.config-actions button:disabled { opacity: .55; cursor: not-allowed; }
+html[data-theme="dark"] .tab-button { background: #23364c; color: #d6e8f7; border-color: #425b70; }
+html[data-theme="dark"] .tab-button.active { background: #153951; color: #fff; }
+html[data-theme="dark"] .config-table th { background: #183951; color: #d6e8f7; }
+html[data-theme="dark"] .config-table td { background: #1b2b3c; border-color: #425b70; }
+html[data-theme="dark"] .config-table input { background: #11263b; color: #e5eef7; }
+html[data-theme="dark"] .config-table input:disabled { background: #283b4e; color: #adbece; }
+html[data-theme="dark"] .config-hint, html[data-theme="dark"] .config-intro>p { color: #c1d4e5; }
+

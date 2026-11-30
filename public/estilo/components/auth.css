@@ -1,0 +1,283 @@
+html.auth-pending body > :not(#authGate) {
+  display: none !important;
+}
+
+html.auth-pending body {
+  margin: 0;
+  padding-left: 0 !important;
+  background: #07101f;
+}
+
+html.auth-validating body > * {
+  display: none !important;
+}
+
+html.auth-validating body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  background: #07101f;
+  color: #b9c9dd;
+  content: "Cargando módulo\2026";
+  font: 700 13px/1.4 Arial, sans-serif;
+  letter-spacing: .04em;
+}
+
+#authGate[hidden],
+.auth-user[hidden],
+.auth-panel[hidden] {
+  display: none !important;
+}
+
+.auth-setup {
+  padding: 14px;
+  border-radius: 8px;
+  color: #6f4a0b;
+  background: #fff1d5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-setup > strong,
+.auth-setup > span {
+  display: block;
+}
+
+.auth-setup > strong {
+  margin-bottom: 6px;
+}
+
+.auth-access-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.auth-access-link,
+.auth-access-switch {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #315fa9;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-access-link {
+  color: #fff;
+  background: #2865d8;
+}
+
+.auth-access-switch {
+  color: #173b59;
+  background: #fff;
+}
+
+.auth-access-switch:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-user {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.auth-user__role {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #dcebf6;
+  color: #183b59;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.auth-user__logout {
+  padding: 6px 10px;
+  border: 1px solid #9eb6c8;
+  border-radius: 7px;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.auth-user--floating {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 9000;
+  max-width: min(480px, calc(100vw - 36px));
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #9eb6c866;
+  border-radius: 12px;
+  color: #fff;
+  background: #112c45ed;
+  box-shadow: 0 10px 28px #0715213d;
+}
+
+.auth-user--floating .auth-user__logout {
+  background: #ffffff14;
+}
+
+/* El campo conserva su ancho al alternar entre texto visible y protegido. */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+.password-field > input { width: 100%; min-width: 0; padding-right: 48px !important; }
+.password-field > .password-toggle {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #637b9b;
+  cursor: pointer;
+}
+.password-toggle svg { width: 22px; height: 22px; fill: none; }
+.auth-input .password-toggle svg { width: 22px; height: 22px; fill: none; }
+.password-toggle__slash { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle__slash { display: block; }
+.password-toggle:hover { background: #3979f51a; }
+.password-toggle:focus-visible { outline: 2px solid #268b80; outline-offset: -2px; }
+
+/* El alcance por ID evita heredar los estilos de campos de cada herramienta. */
+#authGate, #authGate * { box-sizing: border-box; }
+#authGate {
+  position: fixed; inset: 0; z-index: 10000; width: 100%; height: 100%;
+  display: grid; align-items: safe center; justify-items: center;
+  overflow-y: auto; padding: 40px 24px; color: #fff; color-scheme: light;
+  font: 400 15px/1.5 "Segoe UI", system-ui, sans-serif; text-align: left;
+  background: radial-gradient(ellipse at 10% 90%, #133b4655, transparent 50%),
+    radial-gradient(ellipse at 90% 0%, #27466b55, transparent 45%), #0b1625;
+}
+#authGate .auth-shell {
+  display: grid; grid-template-columns: 1.06fr 1fr; width: min(100%, 1000px);
+  border: 1px solid #ffffff16; border-radius: 24px; overflow: hidden;
+  box-shadow: 0 32px 100px #00000045;
+}
+#authGate .auth-intro {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  justify-content: center; min-width: 0; padding: 48px; overflow: hidden;
+  background: linear-gradient(145deg, #142b40, #0d2534);
+}
+#authGate .auth-intro::before {
+  content: ""; position: absolute; z-index: -1; width: 340px; height: 340px;
+  right: -170px; bottom: -170px; border: 1px solid #60c9ba25; border-radius: 50%;
+  box-shadow: 0 0 0 42px #60c9ba08, 0 0 0 84px #60c9ba05; pointer-events: none;
+}
+#authGate .auth-kicker {
+  display: inline-flex; align-items: center; align-self: flex-start; gap: 10px;
+  padding: 0; border: 0; border-radius: 0; background: none;
+  color: #a9eadf; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+}
+#authGate .auth-intro > .auth-kicker { margin-left: 44px; }
+#authGate .auth-intro h1 {
+  margin: 42px 0 60px; max-width: 440px; padding: 0; color: #f4f8fc;
+  font-size: clamp(30px, 3vw, 40px); font-weight: 650; line-height: 1.15;
+  letter-spacing: -.035em; overflow-wrap: break-word;
+}
+#authGate .auth-intro > p { margin: 0; color: #b0c3d2; font-size: 14px; line-height: 1.8; }
+#authGate .auth-features { display: grid; gap: 16px; margin-top: 34px; }
+#authGate .auth-features > div { position: relative; padding-left: 30px; }
+#authGate .auth-features > div::before {
+  content: "\2713"; position: absolute; left: 0; top: 2px; display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%; background: #55d4b918; color: #83e2cb;
+  font-size: 12px; font-weight: 700;
+}
+#authGate .auth-features strong { display: block; margin: 0 0 2px; color: #e5eff6; font-size: 13px; font-weight: 600; }
+#authGate .auth-features span { display: block; color: #94afc1; font-size: 12px; line-height: 1.5; }
+#authGate .auth-card {
+  display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  min-height: 580px; width: auto; padding: 48px; border-radius: 0;
+  color: #1c3046; background: #fbfcfe; box-shadow: none;
+}
+#authGate .auth-kicker--secure { color: #267365; font-size: 10px; letter-spacing: .1em; }
+#authGate .auth-kicker--secure::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #289b7e; }
+#authGate .auth-card h2 { margin: 18px 0 8px; color: #152d44; font-size: 29px; font-weight: 650; letter-spacing: -.035em; line-height: 1.25; text-align: left; }
+#authGate .auth-card__intro { margin: 0 0 32px; color: #677b8c; font-size: 13px; line-height: 1.6; text-align: left; }
+#authGate .auth-form { display: grid; gap: 20px; margin: 0; }
+#authGate .auth-form label { display: block; margin: 0; color: #344b60; font-size: 12px; font-weight: 600; }
+#authGate .auth-form label > span:first-child { display: block; margin: 0 0 8px; }
+#authGate .auth-form .auth-input {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px;
+  align-items: center; min-height: 50px; margin: 0; padding: 0 14px;
+  border: 1px solid #d7e0e8; border-radius: 10px; background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+#authGate .auth-input:focus-within { border-color: #268b80; box-shadow: 0 0 0 3px #268b8017; }
+#authGate .auth-input > svg { width: 17px; height: 17px; fill: #879bad; }
+/* El formulario conserva sus colores incluso bajo las reglas globales de tema. */
+#authGate .auth-input input {
+  display: block; width: 100%; min-width: 0; min-height: 48px; height: 48px;
+  margin: 0; padding: 0; border: 0 !important; border-radius: 0; outline: 0;
+  box-shadow: none !important; background: transparent !important; color: #1c3046 !important;
+  font: 400 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+#authGate .auth-input input::placeholder { color: #889aaa !important; opacity: 1; }
+#authGate .auth-input input:autofill { -webkit-text-fill-color: #1c3046; box-shadow: 0 0 0 100px #fff inset !important; }
+#authGate .auth-submit {
+  display: flex; justify-content: center; align-items: center; gap: 12px;
+  width: 100%; min-height: 49px; margin: 4px 0 0; padding: 12px 18px;
+  border: 1px solid #126b60; border-radius: 10px; color: #fff; background: #13796c;
+  box-shadow: 0 4px 12px #13796c1a; cursor: pointer; font: 600 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+#authGate .auth-submit::after { content: "\2192"; font-size: 19px; line-height: 1; }
+#authGate .auth-submit:hover { background: #106a5e; }
+#authGate .auth-submit:focus-visible { outline: 3px solid #65b8ad; outline-offset: 3px; }
+#authGate .auth-submit:disabled { cursor: wait; opacity: .65; }
+#authGate .auth-message { min-height: 20px; margin: 16px 0 0; color: #536c80; font-size: 12px; line-height: 1.6; }
+#authGate .auth-message:empty { min-height: 0; margin: 0; }
+#authGate .auth-message.bad { color: #b12d3b; }
+#authGate .auth-message.good { color: #137354; }
+#authGate .auth-restricted { display: block; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e3eaf0; color: #718494; text-align: left; font-size: 11px; line-height: 1.6; }
+#authGate .auth-setup { margin-bottom: 18px; }
+#authGate .auth-access-link { border-color: #13796c; background: #13796c; }
+#authGate .auth-access-switch { border-color: #13796c; color: #17665e; }
+
+/* El mismo control permanece dentro del campo en Acceso y Usuarios. */
+#authGate .auth-form .password-field { display: flex; margin: 0; }
+.password-field > .password-toggle { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; margin: 0; }
+
+@media (max-width: 760px) {
+  #authGate { padding: 24px 16px; }
+  #authGate .auth-shell { grid-template-columns: 1fr; max-width: 480px; border-radius: 18px; }
+  #authGate .auth-intro { padding: 28px 30px; }
+  #authGate .auth-intro h1 { margin: 22px 0 10px; font-size: 28px; }
+  #authGate .auth-intro > p { font-size: 13px; }
+  #authGate .auth-features { display: none; }
+  #authGate .auth-card { min-height: auto; padding: 30px; }
+  #authGate .auth-card h2 { font-size: 25px; }
+  #authGate .auth-card__intro { margin-bottom: 24px; }
+  #authGate .auth-restricted { margin-top: 24px; padding-top: 16px; }
+  .auth-user { justify-content: flex-start; }
+  .auth-user--floating { top: 8px; right: 8px; max-width: calc(100vw - 16px); }
+}
+.auth-mfa { margin-top: 20px; }
+.auth-mfa__qr { display: block; width: 220px; max-width: 100%; margin: 16px auto; background: white; padding: 12px; border-radius: 8px; }
+.auth-mfa > button { margin: 8px 0; }
+@media (max-width: 380px) {
+  #authGate { padding: 12px; }
+  #authGate .auth-intro, #authGate .auth-card { padding: 24px; }
+}
+

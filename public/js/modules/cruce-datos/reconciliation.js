@@ -3,180 +3,12 @@
 "use strict";
 
 /* 9.4 Motor de conciliación y decisiones (sin modificaciones de cálculo en V6) */
-function sumMap(rows) {
-  let m = new Map();
-  for (let r of rows) m.set(r.ci, (m.get(r.ci) || 0) + r.monto);
-  return m;
-}
+// Adaptador de pantalla: el motor no lee controles ni modifica estado global.
 function compute() {
-  let p = getParams(),
-    a = sumMap(actual),
-    b = sumMap(previous),
-    seen = new Set();
-  results = actual.map((x) => {
-    let n = a.get(x.ci),
-      old = b.get(x.ci) || 0,
-      isNew = !b.has(x.ci),
-      diff = n - old,
-      variation = isNew
-        ? "NUEVO"
-        : diff > 0
-          ? "AUMENTO"
-          : diff < 0
-            ? "DISMINUCIÓN"
-            : "SIN VARIACIÓN",
-      ap = age(x.fecha, p.corte),
-      errors = [],
-      req = [],
-      obs = [isNew ? "INGRESO NUEVO" : "PERMANENCIA", variation],
-      limit = Math.round(p.limite * 100);
-    if (isNew && !p.allowNewEntries) errors.push("NO PERMITE INGRESOS NUEVOS");
-    if (!validCI(x.ci)) errors.push("CÉDULA INVÁLIDA");
-    if (!ap) errors.push("FECHA DE NACIMIENTO INVÁLIDA");
-    else {
-      if (cmpAge(ap, [p.min, p.minMes, p.minDia]) < 0)
-        errors.push("NO CUMPLE EDAD MÍNIMA");
-      if (
-        isNew &&
-        p.allowNewEntries &&
-        cmpAge(ap, [p.maxNuevo, p.maxNuevoMes, p.maxNuevoDia]) > 0
-      )
-        errors.push("SUPERA EDAD MÁXIMA DE INGRESO");
-      if (!isNew && cmpAge(ap, [p.maxPerm, p.maxPermMes, p.maxPermDia]) > 0)
-        errors.push("SUPERA EDAD MÁXIMA DE PERMANENCIA");
-      for (let r of p.age)
-        if (
-          cmpAge(ap, [r.fromY, r.fromM, r.fromD]) >= 0 &&
-          cmpAge(ap, [r.toY, r.toM, r.toD]) <= 0
-        ) {
-          limit = Math.min(limit, Math.round(r.limit * 100));
-          obs.push(
-            "APLICA LÍMITE ESPECIAL POR EDAD" + (r.obs ? " - " + r.obs : ""),
-          );
-        }
-    }
-    if (n > limit) errors.push("SUPERA EL LÍMITE DE CRÉDITO");
-    if (n < 0) errors.push("MONTO NEGATIVO");
-    if (isNew || diff > 0) {
-      for (let r of p.guarantees) {
-        let lo = Math.round(r.from * 100),
-          hi = Math.round(r.to * 100);
-        if (n >= lo && n <= hi && (isNew || !(old >= lo && old <= hi)))
-          req.push(r.obs.trim());
-      }
-      if (ap)
-        for (let r of p.combined) {
-          let minAge = [r.fromY, r.fromM, r.fromD],
-            maxAge = [r.toY, r.toM, r.toD],
-            lo = Math.round(r.amountFrom * 100),
-            hi = Math.round(r.amountTo * 100);
-          if (
-            cmpAge(ap, minAge) >= 0 &&
-            cmpAge(ap, maxAge) <= 0 &&
-            n >= lo &&
-            n <= hi &&
-            (isNew || !(old >= lo && old <= hi))
-          )
-            req.push(r.obs.trim());
-        } /* V14: regla adicional independiente, exclusivamente para ingreso NUEVO. */
-      if (
-        isNew &&
-        p.allowNewEntries &&
-        ap &&
-        p.newOnly.enabled &&
-        cmpAge(ap, [p.newOnly.fromY, p.newOnly.fromM, p.newOnly.fromD]) >= 0 &&
-        cmpAge(ap, [p.newOnly.toY, p.newOnly.toM, p.newOnly.toD]) <= 0 &&
-        n >= Math.round(p.newOnly.amountFrom * 100)
-      )
-        req.push(p.newOnly.obs);
-      if (req.length === 0)
-        obs.push(
-          "SIN NUEVOS REQUISITOS POR AUMENTO / YA EXIGIDOS EN MES ANTERIOR",
-        );
-    } else obs.push("SIN NUEVAS GARANTÍAS");
-    obs.push(...errors, ...req);
-    /* V13: prioridad de exclusion por edad maxima de ingreso antes de limite de credito. No altera observaciones ni calculos. */ let decision =
-      errors.includes("NO PERMITE INGRESOS NUEVOS")
-        ? "NO PERMITE INGRESOS NUEVOS"
-        : errors.includes("SUPERA EDAD MÁXIMA DE INGRESO")
-          ? "SUPERA LA EDAD MÁXIMA DE INGRESO"
-          : errors.includes("SUPERA EL LÍMITE DE CRÉDITO")
-            ? "SUPERA EL LÍMITE DE CRÉDITO"
-            : errors.length
-              ? "OTRAS VALIDACIONES / REVISAR"
-              : req.length
-                ? "PENDIENTE DE REQUISITOS"
-                : "APTO PARA CARGA";
-    return {
-      ...x,
-      global: n,
-      old,
-      diff,
-      estado: isNew ? "INGRESO NUEVO" : "PERMANENCIA",
-      variation,
-      edad: ap
-        ? `${ap[0]} años, ${ap[1]} meses, ${ap[2]} días`
-        : "SIN FECHA VÁLIDA",
-      ciEstado: validCI(x.ci) ? "CORRECTO" : "INCORRECTO",
-      /* V22: obsDetalle conserva todas las causas para filtros; obs solo contiene la observación breve. */ obsDetalle:
-        [...new Set(obs)].join(" | "),
-      obs: observacionBreve(decision, obs, errors, req),
-      limiteSugerido: limit,
-      requisitosSoloReporte: [
-        ...new Set([
-          ...req,
-          ...requisitosParaMostrar(p, n, old, isNew, variation, ap),
-        ]),
-      ],
-      decision,
-    };
-  });
-  missing = [...b]
-    .filter(([ci]) => !a.has(ci))
-    .map(([ci, monto]) => ({
-      ci,
-      monto,
-      nombre: (previous.find((r) => r.ci === ci) || {}).nombre || "",
-    }))
-    .sort((x, y) => x.ci.localeCompare(y.ci));
-  let totalA = actual.reduce((s, x) => s + x.monto, 0),
-    totalB = previous.reduce((s, x) => s + x.monto, 0),
-    ingresos = 0,
-    aumentos = 0,
-    disminuciones = 0,
-    salidas = missing.reduce((s, x) => s + x.monto, 0);
-  for (let [id, n] of a) {
-    let old = b.get(id) || 0;
-    if (!b.has(id)) ingresos += n;
-    else if (n > old) aumentos += n - old;
-    else if (n < old) disminuciones += old - n;
-  }
-  let exportTotal = results.reduce((s, x) => s + x.monto, 0);
-  let decisions = {};
-  for (let r of results)
-    decisions[r.decision] = (decisions[r.decision] || 0) + 1;
-  stats = {
-    totalA,
-    totalB,
-    variacion: totalA - totalB,
-    ingresos,
-    aumentos,
-    disminuciones,
-    salidas,
-    explicado: ingresos + aumentos - disminuciones - salidas,
-    cuadre: totalA - totalB - (ingresos + aumentos - disminuciones - salidas),
-    exportTotal,
-    regActual: actual.length,
-    regAnterior: previous.length,
-    cedActual: a.size,
-    cedAnterior: b.size,
-    nuevas: [...a.keys()].filter((id) => !b.has(id)).length,
-    permanencias: [...a.keys()].filter((id) => b.has(id)).length,
-    soloAnterior: missing.length,
-    duplicadosA: actual.length - a.size,
-    duplicadosB: previous.length - b.size,
-    decisions,
-  };
+  const output = window.ERPReconciliation.reconcile(actual, previous, getParams());
+  results = output.results;
+  missing = output.missing;
+  stats = output.stats;
   render();
 }
 function metric(title, value, cls = "") {
@@ -382,6 +214,7 @@ function groupedRows() {
 }
 function csvCell(x) {
   let str = String(x ?? "");
+  if (typeof x === 'string' && /^[\s]*[=+@-]/.test(str)) str = "'" + str;
   return '"' + str.replace(/"/g, '""') + '"';
 }
 function save(blob, name) {

@@ -28,11 +28,13 @@ function pdfToB64V33(blob) {
 }
 function pdfOpenDbV33() {
   return new Promise((resolve, reject) => {
+    const ownerId = window.ERP_CURRENT_PROFILE?.id;
+    if (!ownerId) { reject(Error('Inicia sesión para acceder a tus documentos.')); return; }
     if (!("indexedDB" in window)) {
       reject(Error("IndexedDB no disponible"));
       return;
     }
-    const r = indexedDB.open(PDF_DB_V33, 1);
+    const r = indexedDB.open(PDF_DB_V33 + ':' + encodeURIComponent(ownerId), 1);
     r.onupgradeneeded = () => {
       if (!r.result.objectStoreNames.contains(PDF_TABLE_V33))
         r.result.createObjectStore(PDF_TABLE_V33);
@@ -160,7 +162,7 @@ async function pdfImportDocsV33(documents) {
 
 function docStorageReadV32() {
   try {
-    const x = JSON.parse(localStorage.getItem(DOC_STORE_V32) || "{}");
+    const x = JSON.parse(window.ERPPrivateStorage.getItem(DOC_STORE_V32) || "{}");
     policyDocumentsV32 =
       x && typeof x === "object" && !Array.isArray(x) ? x : {};
   } catch (e) {
@@ -169,7 +171,7 @@ function docStorageReadV32() {
 }
 function docStorageWriteV32() {
   try {
-    localStorage.setItem(DOC_STORE_V32, JSON.stringify(policyDocumentsV32));
+    window.ERPPrivateStorage.setItem(DOC_STORE_V32, JSON.stringify(policyDocumentsV32));
     return true;
   } catch (e) {
     return false;
@@ -635,12 +637,12 @@ pdfUpdateParamV34();
 const PDF_META_KEY_V35 = "conciliador_pdf_anexos_v35";
 let pdfMetaV35 = {};
 try {
-  const v = JSON.parse(localStorage.getItem(PDF_META_KEY_V35) || "{}");
+  const v = JSON.parse(window.ERPPrivateStorage.getItem(PDF_META_KEY_V35) || "{}");
   if (v && typeof v === "object" && !Array.isArray(v)) pdfMetaV35 = v;
 } catch (_) {}
 function pdfPersistMetaV35() {
   try {
-    localStorage.setItem(PDF_META_KEY_V35, JSON.stringify(pdfMetaV35));
+    window.ERPPrivateStorage.setItem(PDF_META_KEY_V35, JSON.stringify(pdfMetaV35));
     return true;
   } catch (_) {
     return false;

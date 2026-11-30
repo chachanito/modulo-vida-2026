@@ -118,7 +118,7 @@ function assignBalsecaPolicies(catalog) {
 }
 function policyStorageWrite() {
   try {
-    localStorage.setItem(POLICY_STORE, JSON.stringify(policyCatalog));
+    window.ERPPrivateStorage.setItem(POLICY_STORE, JSON.stringify(policyCatalog));
     return true;
   } catch (err) {
     policyNotice(
@@ -131,9 +131,9 @@ function policyStorageWrite() {
 }
 function policyStorageRead() {
   try {
-    let obj = JSON.parse(localStorage.getItem(POLICY_STORE) || "{}");
+    let obj = JSON.parse(window.ERPPrivateStorage.getItem(POLICY_STORE) || "{}");
     if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-      policyCatalog = obj;
+      policyCatalog = Object.fromEntries(Object.entries(obj).filter(([number]) => policyValidNumber(number)).map(([number, profile]) => [number, { ...profile, snapshot: window.ERPPolicyValidation.normalizeSnapshot(profile.snapshot) }]));
       const moved = assignBalsecaPolicies(policyCatalog);
       if (moved) policyStorageWrite();
     }
@@ -144,6 +144,141 @@ function policyStorageRead() {
       true,
     );
   }
+}
+
+const POLICY_MODULE = "cruce_datos";
+const policyDatabaseRows = new Map();
+let policyDatabaseActive = false;
+
+function waitForPolicyDatabase() {
+  if (window.erpSupabase && window.ERP_CURRENT_PROFILE) {
+    return Promise.resolve({
+      client: window.erpSupabase,
+      profile: window.ERP_CURRENT_PROFILE,
+    });
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      window.removeEventListener("erp:auth-ready", onReady);
+      resolve(value);
+    };
+    const onReady = (event) => {
+      if (event.detail?.profile && window.erpSupabase) {
+        finish({ client: window.erpSupabase, profile: event.detail.profile });
+      }
+    };
+    const timeout = setTimeout(() => finish(null), 30000);
+    window.addEventListener("erp:auth-ready", onReady);
+  });
+}
+
+function policyDatabasePayload(profile, ownerId, shared) {
+  return {
+    module_permission: POLICY_MODULE,
+    owner_id: ownerId,
+    name: profile.number,
+    description: profile.description || "",
+    configuration: { ...profile, snapshot: window.ERPPolicyValidation.normalizeSnapshot(profile.snapshot) },
+    is_shared: shared,
+  };
+}
+
+async function policyDatabaseQuery(client) {
+  const { data, error } = await client
+    .from("saved_configurations")
+    .select("id, owner_id, name, description, configuration, is_shared")
+    .eq("module_permission", POLICY_MODULE)
+    .order("name");
+  if (error) throw error;
+  return data || [];
+}
+
+async function policyDatabaseInitialize() {
+  const connection = await waitForPolicyDatabase();
+  if (!connection) {
+    policyNotice("Catálogo local cargado; Supabase no estuvo disponible.", true);
+    return;
+  }
+  const { client, profile } = connection;
+  try {
+    let rows = await policyDatabaseQuery(client);
+    if (profile.role === "administrador") {
+      let candidates = Object.values(policyCatalog);
+      const existingNames = new Set(rows.map((row) => row.name));
+      const missing = candidates.filter((candidate) => !existingNames.has(candidate.number));
+      if (missing.length) {
+        const payload = missing.map((candidate) =>
+          policyDatabasePayload(candidate, profile.id, true),
+        );
+        const { error } = await client.from("saved_configurations").upsert(payload, {
+          onConflict: "owner_id,module_permission,name",
+        });
+        if (error) throw error;
+        rows = await policyDatabaseQuery(client);
+      }
+    }
+
+    policyDatabaseRows.clear();
+    const remoteCatalog = {};
+    for (const row of rows) {
+      const stored = row.configuration || {};
+      const item = {
+        ...stored,
+        number: row.name,
+        description: row.description || stored.description || "",
+      };
+      if (!item.snapshot || !policyValidNumber(item.number)) continue;
+      item.snapshot = window.ERPPolicyValidation.normalizeSnapshot(item.snapshot);
+      remoteCatalog[item.number] = item;
+      policyDatabaseRows.set(item.number, row);
+    }
+    policyCatalog = { ...policyCatalog, ...remoteCatalog };
+    assignBalsecaPolicies(policyCatalog);
+    policyStorageWrite();
+    policyDatabaseActive = true;
+    policyRefresh(activePolicy);
+    policyNotice(
+      `Catálogo sincronizado con Supabase: ${Object.keys(remoteCatalog).length} póliza(s).`,
+    );
+  } catch (error) {
+    policyDatabaseActive = false;
+    policyNotice(
+      "Se mantiene el catálogo local porque Supabase no pudo sincronizar: " + error.message,
+      true,
+    );
+  }
+}
+
+async function policyDatabaseSave(profile) {
+  const connection = await waitForPolicyDatabase();
+  if (!connection) throw new Error("Supabase no está disponible.");
+  const shared = connection.profile.role === "administrador";
+  const payload = policyDatabasePayload(profile, connection.profile.id, shared);
+  const { data, error } = await connection.client
+    .from("saved_configurations")
+    .upsert(payload, { onConflict: "owner_id,module_permission,name" })
+    .select("id, owner_id, name, description, configuration, is_shared")
+    .single();
+  if (error) throw error;
+  policyDatabaseRows.set(profile.number, data);
+  policyDatabaseActive = true;
+}
+
+async function policyDatabaseDelete(number) {
+  const connection = await waitForPolicyDatabase();
+  const row = policyDatabaseRows.get(number);
+  if (!connection || !row) return false;
+  const { error } = await connection.client
+    .from("saved_configurations")
+    .delete()
+    .eq("id", row.id);
+  if (error) throw error;
+  policyDatabaseRows.delete(number);
+  return true;
 }
 function policySnapshot() {
   readRanges();
@@ -251,6 +386,7 @@ function policyClearIdentity() {
   updateTemplateDownloadNames();
 }
 function policyApply(profile) {
+  const validatedSnapshot = window.ERPPolicyValidation.normalizeSnapshot(profile?.snapshot);
   if (
     !profile ||
     !profile.snapshot ||
@@ -258,7 +394,7 @@ function policyApply(profile) {
     !profile.snapshot.ranges
   )
     throw Error("La póliza no contiene parámetros guardados.");
-  let snap = profile.snapshot,
+  let snap = validatedSnapshot,
     rg = snap.ranges;
   for (let id of policyIds)
     if (Object.prototype.hasOwnProperty.call(snap.fields, id))
@@ -343,7 +479,7 @@ function policyLoad(number) {
     policyNotice("No se pudo abrir la póliza: " + e.message, true);
   }
 }
-function policySave() {
+async function policySave() {
   try {
     const n = $("policyNumber").value.trim().toUpperCase(),
       d = $("policyDescription").value.trim();
@@ -385,6 +521,13 @@ function policySave() {
     savedSnapshot = JSON.stringify(snap);
     policyRefresh(n);
     const kept = policyStorageWrite();
+    let synchronized = false;
+    try {
+      await policyDatabaseSave(policyCatalog[n]);
+      synchronized = true;
+    } catch (databaseError) {
+      console.warn("No se pudo sincronizar la póliza con Supabase.", databaseError);
+    }
     if (catalogOpen && $("portableAuto").checked) policyDownloadBackup(true);
     if (actual.length && previous.length) compute();
     if (kept)
@@ -394,7 +537,9 @@ function policySave() {
           " — " +
           d +
           " guardada. " +
-          (catalogOpen && $("portableAuto").checked
+          (synchronized
+            ? "Sincronizada con Supabase."
+            : catalogOpen && $("portableAuto").checked
             ? "Catálogo portátil descargado: consérvalo para otra PC."
             : "Abre la pestaña 6. Catálogo para descargar el JSON portátil."),
       );
@@ -410,7 +555,7 @@ function policySave() {
     policyNotice("No fue posible guardar: " + e.message, true);
   }
 }
-function policyDelete() {
+async function policyDelete() {
   let n = activePolicy || $("policyList").value;
   if (!n || !policyCatalog[n]) {
     policyNotice("Selecciona una póliza guardada para eliminarla.", true);
@@ -424,15 +569,20 @@ function policyDelete() {
     )
   )
     return;
-  delete policyCatalog[n];
-  policyStorageWrite();
-  policyClearIdentity();
-  policyRefresh();
-  policyNotice(
-    "Configuración " +
-      n +
-      " eliminada del catálogo. Los parámetros que ves siguen en pantalla hasta cargar otra póliza o limpiar.",
-  );
+  try {
+    await policyDatabaseDelete(n);
+    delete policyCatalog[n];
+    policyStorageWrite();
+    policyClearIdentity();
+    policyRefresh();
+    policyNotice(
+      "Configuración " +
+        n +
+        " eliminada del catálogo y de Supabase. Los parámetros visibles permanecen hasta cargar otra póliza o limpiar.",
+    );
+  } catch (error) {
+    policyNotice("No fue posible eliminar la configuración: " + error.message, true);
+  }
 }
 async function policyDownloadBackup(silent = false) {
   try {
@@ -468,11 +618,12 @@ async function policyDownloadBackup(silent = false) {
 async function policyImportFile(file) {
   if (!file) return;
   try {
+    if (file.size > 10 * 1024 * 1024) throw Error('El respaldo supera los 10 MB.');
     const data = JSON.parse(await file.text());
     if (
       data.format !== "ConciliadorCreditosPolicyCatalog" ||
       data.version !== 1 ||
-      !Array.isArray(data.policies)
+      !Array.isArray(data.policies) || data.policies.length > 1000
     )
       throw Error("Formato de respaldo no reconocido.");
     let incoming = {};
@@ -490,7 +641,7 @@ async function policyImportFile(file) {
         number: p.number,
         description: p.description,
         issuer: ISSUERS.includes(p.issuer) ? p.issuer : "",
-        snapshot: p.snapshot,
+        snapshot: window.ERPPolicyValidation.normalizeSnapshot(p.snapshot),
         savedAt: p.savedAt || "",
       };
     }
@@ -641,6 +792,7 @@ $("issuerSelect").value = BALSECA_ISSUER;
 policyStorageRead();
 policyRefresh();
 updateTemplateDownloadNames();
+void policyDatabaseInitialize();
 
 /* V26 — CLAVE LOCAL PARA PESTAÑA 6. No cifra el archivo exportado. */
 const CATALOG_LOCK_KEY = "conciliador_catalogo_clave_v26";
@@ -677,7 +829,7 @@ function catalogLockUI() {
   $("catalogPassword").value = "";
   let exists = false;
   try {
-    exists = !!localStorage.getItem(CATALOG_LOCK_KEY);
+    exists = !!window.ERPPrivateStorage.getItem(CATALOG_LOCK_KEY);
   } catch (e) {
     $("catalogLockMessage").textContent =
       "El almacenamiento del navegador no está disponible: " + e.message;
@@ -699,7 +851,7 @@ async function catalogUnlock() {
   }
   try {
     const current = JSON.parse(
-      localStorage.getItem(CATALOG_LOCK_KEY) || "null",
+      window.ERPPrivateStorage.getItem(CATALOG_LOCK_KEY) || "null",
     );
     if (current) {
       let test = await catalogHash(pass, current.salt);
@@ -718,7 +870,7 @@ async function catalogUnlock() {
         x.toString(16).padStart(2, "0"),
       ).join("");
       const hash = await catalogHash(pass, salt);
-      localStorage.setItem(CATALOG_LOCK_KEY, JSON.stringify({ salt, hash }));
+      window.ERPPrivateStorage.setItem(CATALOG_LOCK_KEY, JSON.stringify({ salt, hash }));
     }
     catalogOpen = true;
     catalogLockUI();
@@ -737,7 +889,7 @@ $("catalogRelock").onclick = () => {
 $("catalogChangePassword").onclick = async () => {
   const existing = prompt("Introduce la clave actual para cambiarla:");
   if (existing === null) return;
-  const current = JSON.parse(localStorage.getItem(CATALOG_LOCK_KEY) || "null");
+  const current = JSON.parse(window.ERPPrivateStorage.getItem(CATALOG_LOCK_KEY) || "null");
   if (
     !current ||
     (await catalogHash(existing, current.salt)) !== current.hash
@@ -754,7 +906,7 @@ $("catalogChangePassword").onclick = async () => {
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) =>
     x.toString(16).padStart(2, "0"),
   ).join("");
-  localStorage.setItem(
+  window.ERPPrivateStorage.setItem(
     CATALOG_LOCK_KEY,
     JSON.stringify({ salt, hash: await catalogHash(next, salt) }),
   );

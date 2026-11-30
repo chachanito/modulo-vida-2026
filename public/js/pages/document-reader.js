@@ -1,5 +1,10 @@
 (() => {
     'use strict';
+    // Se captura al cargar: currentScript deja de estar disponible al esperar
+    // una promesa. La URL admite versiones (?v=...) y sitios en subcarpetas.
+    const scriptUrl = document.currentScript.src;
+    const mammothUrl = new URL('../vendor/mammoth.browser.js', scriptUrl).href;
+    const workerUrl = new URL('../vendor/pdfjs/pdf.worker.mjs', scriptUrl).href;
     // Lee PDF y DOCX con bibliotecas locales; los archivos nunca salen del navegador.
     let pdfModule, mammothLoading;
     // Conserva el orden de páginas para no mezclar líneas de documentos distintos.
@@ -9,7 +14,7 @@
     function mammothLibrary() {
         if (!mammothLoading) mammothLoading = new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = 'public/js/vendor/mammoth.browser.js';
+            script.src = mammothUrl;
             script.onload = () => resolve(globalThis.mammoth);
             script.onerror = () => { script.remove(); mammothLoading = null; reject(new Error('No se pudo cargar el lector de Word. Actualiza la página.')); };
             document.head.append(script);
@@ -19,7 +24,7 @@
     async function pdfText(data, signal) {
         if (!pdfModule) pdfModule = import('../vendor/pdfjs/pdf.mjs').catch(error => { pdfModule = null; throw error; });
         const pdfjs = await pdfModule;
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.mjs', document.querySelector('script[src$="pages/document-reader.js"]').src).href;
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
         check(signal);
         const task = pdfjs.getDocument({ data, isEvalSupported:false });
         const abort = () => { void task.destroy(); };

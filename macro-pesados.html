@@ -1,18 +1,22 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="auth-pending auth-validating">
  <head>
   <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://eqpbydntbreruahbfzle.supabase.co wss://eqpbydntbreruahbfzle.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:">
+<meta name="referrer" content="no-referrer">
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <title>
    MACRO PESADOS | Cotizador
   </title>
-  <link rel="stylesheet" href="public/estilo/navigation.css?v=20261124-16"/>
-  <link rel="stylesheet" href="public/estilo/page-headers.css?v=20261124-16"/>
-  <script src="public/js/pages/theme.js?v=20261124-16"></script>
-<script src="public/js/pages/navigation.js?v=20261125-1058" defer></script>
-  <link rel="stylesheet" href="public/estilo/modules/macro-pesados.css">
+  <link rel="stylesheet" href="public/estilo/navigation.css?v=20261130043359966"/>
+  <link rel="stylesheet" href="public/estilo/page-headers.css?v=20261130043359966"/>
+  <script src="public/js/pages/theme.js?v=20261130043359966"></script>
+    <script defer src="public/js/config/modules.js?v=20261130043359966"></script>
+<script src="public/js/pages/navigation.js?v=20261130043359966" defer></script>
+  <link rel="stylesheet" href="public/estilo/modules/macro-pesados.css?v=20261130043359966">
+  <link rel="stylesheet" href="public/estilo/components/auth.css?v=20261130043359966">
  </head>
- <body>
+ <body data-required-permission="macro_pesados">
  <nav class="app-nav" aria-label="Navegaci&oacute;n principal">
   <a class="app-nav__brand" href="index.html">Herramientas Vida</a>
   <div class="app-nav__links">
@@ -6025,7 +6029,13 @@ CHEVROLET	NPR	PBB1234	2021	30000	0" rows="7"></textarea>
     </div>
    </form>
   </div>
-  <script src="public/js/data/macro_pesados_catalog.js?v=20261124-1"></script>
-<script src="public/js/modules/macro_pesados.js?v=20261124-1"></script>
+  <script defer src="public/js/data/macro_pesados_catalog.js?v=20261130043359966"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+  <script defer src="public/js/config/supabase.js?v=20261130043359966"></script>
+  <script defer src="public/js/services/private-storage.js?v=20261130043359966"></script>
+<script defer src="public/js/services/admin-mfa.js?v=20261130043359966"></script>
+<script defer src="public/js/services/auth.js?v=20261130043359966"></script>
+  <script defer src="public/js/services/catalog-repository.js?v=20261130043359966"></script>
+  <script defer src="public/js/modules/macro_pesados.js?v=20261130043359966"></script>
  </body>
 </html>

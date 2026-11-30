@@ -47,7 +47,7 @@ function Files() {
     function read(uri) {
         return promises.reject(new Error("could not open external image: '" + uri + "'\ncannot open linked files from a web browser"));
     }
-    
+
     return {
         read: read
     };
@@ -1642,7 +1642,7 @@ function createCommentsReader(bodyReader) {
                 });
             });
     }
-    
+
     return readCommentsXml;
 }
 
@@ -1994,7 +1994,7 @@ function createReader(noteType, bodyReader) {
                 return documents.Note({noteType: noteType, noteId: id, body: body});
             });
     }
-    
+
     return readNotesXml;
 }
 
@@ -2274,7 +2274,7 @@ function updateRelationships(docxFile) {
                 "Type": schema,
                 "Target": styleMapAbsolutePath
             });
-            
+
             var namespaces = {"": relationshipsUri};
             return docxFile.write(path, xml.writeString(relationshipsContainer, namespaces));
         });
@@ -2550,7 +2550,7 @@ function simplify(nodes) {
 
 function collapse(nodes) {
     var children = [];
-    
+
     nodes.map(collapseNode).forEach(function(child) {
         appendChild(children, child);
     });
@@ -4298,7 +4298,7 @@ exports.writeString = writeString;
 
 function writeString(root, namespaces) {
     var uriToPrefix = _.invert(namespaces);
-    
+
     var nodeWriters = {
         element: writeElement,
         text: writeTextNode
@@ -4314,7 +4314,7 @@ function writeString(root, namespaces) {
             writeNode(elementBuilder, child);
         });
     }
-    
+
     function mapElementName(name) {
         var longFormMatch = /^\{(.*)\}(.*)$/.exec(name);
         if (longFormMatch) {
@@ -4324,7 +4324,7 @@ function writeString(root, namespaces) {
             return name;
         }
     }
-    
+
     function writeDocument(root) {
         var builder = xmlbuilder
             .create(mapElementName(root.name), {
@@ -4332,12 +4332,12 @@ function writeString(root, namespaces) {
                 encoding: 'UTF-8',
                 standalone: true
             });
-        
+
         _.forEach(namespaces, function(uri, prefix) {
             var key = "xmlns" + (prefix === "" ? "" : ":" + prefix);
             builder.attribute(key, uri);
         });
-        
+
         root.children.forEach(function(child) {
             writeNode(builder, child);
         });
@@ -11062,33 +11062,33 @@ exports.parser = function(name, prefixRules, infixRuleBuilders) {
         leftAssociative: leftAssociative,
         rightAssociative: rightAssociative
     };
-    
+
     var infixRules = new InfixRules(infixRuleBuilders.map(createInfixRule));
     var prefixRule = rules.firstOf(name, prefixRules);
-    
+
     function createInfixRule(infixRuleBuilder) {
         return {
             name: infixRuleBuilder.name,
             rule: lazyRule(infixRuleBuilder.ruleBuilder.bind(null, self))
         };
     }
-    
+
     function rule() {
         return createRule(infixRules);
     }
-    
+
     function leftAssociative(name) {
         return createRule(infixRules.untilExclusive(name));
     }
-    
+
     function rightAssociative(name) {
         return createRule(infixRules.untilInclusive(name));
     }
-    
+
     function createRule(infixRules) {
         return apply.bind(null, infixRules);
     }
-    
+
     function apply(infixRules, tokens) {
         var leftResult = prefixRule(tokens);
         if (leftResult.isSuccess()) {
@@ -11097,7 +11097,7 @@ exports.parser = function(name, prefixRules, infixRuleBuilders) {
             return leftResult;
         }
     }
-    
+
     return self;
 };
 
@@ -11105,17 +11105,17 @@ function InfixRules(infixRules) {
     function untilExclusive(name) {
         return new InfixRules(infixRules.slice(0, ruleNames().indexOf(name)));
     }
-    
+
     function untilInclusive(name) {
         return new InfixRules(infixRules.slice(0, ruleNames().indexOf(name) + 1));
     }
-    
+
     function ruleNames() {
         return infixRules.map(function(rule) {
             return rule.name;
         });
     }
-    
+
     function apply(leftResult) {
         var currentResult;
         var source;
@@ -11135,13 +11135,13 @@ function InfixRules(infixRules) {
             }
         }
     }
-    
+
     function applyToTokens(tokens) {
         return rules.firstOf("infix", infixRules.map(function(infix) {
             return infix.rule;
         }))(tokens);
     }
-    
+
     return {
         apply: apply,
         untilExclusive: untilExclusive,
@@ -11163,7 +11163,7 @@ exports.infix = function(name, ruleBuilder) {
             };
         });
     }
-    
+
     return {
         name: name,
         ruleBuilder: ruleBuilder,
@@ -11242,7 +11242,7 @@ LazyIterator.prototype.map = function(func) {
 
 LazyIterator.prototype.filter = function(condition) {
     var iterator = this._iterator;
-    
+
     var moved = false;
     var hasNext = false;
     var next;
@@ -11257,7 +11257,7 @@ LazyIterator.prototype.filter = function(condition) {
             hasNext = condition(next);
         }
     };
-    
+
     return new LazyIterator({
         hasNext: function() {
             moveIfNecessary();
@@ -11296,7 +11296,7 @@ exports.Parser = function(options) {
     var parseTokens = function(parser, tokens) {
         return parser(new TokenIterator(tokens));
     };
-    
+
     return {
         parseTokens: parseTokens
     };
@@ -11420,18 +11420,18 @@ function RegexTokeniser(rules) {
             regex: new RegExp(rule.regex.source, "g")
         };
     });
-    
+
     function tokenise(input, description) {
         var source = new StringSource(input, description);
         var index = 0;
         var tokens = [];
-    
+
         while (index < input.length) {
             var result = readNextToken(input, index, source);
             index = result.endIndex;
             tokens.push(result.token);
         }
-        
+
         tokens.push(endToken(input, source));
         return tokens;
     }
@@ -11441,7 +11441,7 @@ function RegexTokeniser(rules) {
             var regex = rules[i].regex;
             regex.lastIndex = startIndex;
             var result = regex.exec(string);
-            
+
             if (result) {
                 var endIndex = startIndex + result[0].length;
                 if (result.index === startIndex && endIndex > startIndex) {
@@ -11463,7 +11463,7 @@ function RegexTokeniser(rules) {
         );
         return {token: token, endIndex: endIndex};
     }
-    
+
     function endToken(input, source) {
         return new Token(
             "end",
@@ -11471,7 +11471,7 @@ function RegexTokeniser(rules) {
             source.range(input.length, input.length)
         );
     }
-    
+
     return {
         tokenise: tokenise
     }
@@ -11581,11 +11581,11 @@ exports.sequence = function() {
             }
         );
     };
-    
+
     function isCapturedRule(subRule) {
         return subRule.isCaptured;
     }
-    
+
     return rule;
 };
 
@@ -11732,7 +11732,7 @@ exports.leftAssociative = function(leftRule, rightRule, func) {
         });
     });
     var repeatedRule = exports.firstOf.apply(null, ["rules"].concat(rights));
-    
+
     return function(input) {
         var start = input;
         var leftResult = leftRule(input);

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es" class="auth-pending auth-validating">
+  <head>
+    <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://eqpbydntbreruahbfzle.supabase.co wss://eqpbydntbreruahbfzle.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:">
+<meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Administración de usuarios, roles y permisos del ERP Emisión." />
+    <title>Gestión de Usuarios | ERP Emisión</title>
+    <script src="public/js/pages/theme.js?v=20261130043359966"></script>
+    <script defer src="public/js/config/modules.js?v=20261130043359966"></script>
+    <script defer src="public/js/pages/navigation.js?v=20261130043359966"></script>
+    <link rel="stylesheet" href="public/estilo/navigation.css?v=20261130043359966" />
+    <link rel="stylesheet" href="public/estilo/page-headers.css?v=20261130043359966" />
+    <link rel="stylesheet" href="public/estilo/components/auth.css?v=20261130043359966" />
+    <link rel="stylesheet" href="public/estilo/modules/usuarios.css?v=20261130043359966" />
+  </head>
+  <body id="usersPage" data-required-role="administrador" data-required-permission="usuarios">
+    <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+      <div class="auth-shell">
+        <div class="auth-intro">
+          <span class="auth-kicker">ERP EMISIÓN</span>
+          <h1 id="authTitle">Acceso seguro</h1>
+          <p>Ingresa con una cuenta administradora para crear accesos y asignar permisos.</p>
+          <div class="auth-features" aria-label="Características del sistema">
+            <div><strong>Usuarios</strong><span>Credenciales individuales</span></div>
+            <div><strong>Roles</strong><span>Acceso según responsabilidad</span></div>
+            <div><strong>Permisos</strong><span>Módulos autorizados</span></div>
+          </div>
+        </div>
+        <div class="auth-card">
+          <span class="auth-kicker auth-kicker--secure">ACCESO SEGURO</span>
+          <h2>Iniciar sesión</h2>
+          <p class="auth-card__intro">Usa tus credenciales de administrador.</p>
+          <div class="auth-setup" id="authSetup" hidden>
+            La conexión con Supabase no está configurada correctamente.
+          </div>
+          <form class="auth-form" id="authLoginForm">
+            <label>
+              <span>Nombre de usuario</span>
+              <span class="auth-input">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9a8 8 0 0 1 16 0H4Z" /></svg>
+                <input name="username" type="text" autocomplete="username" placeholder="admin" minlength="3" maxlength="36" required />
+              </span>
+            </label>
+            <label>
+              <span>Contraseña segura</span>
+              <span class="auth-input">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm3 0h4V8a2 2 0 1 0-4 0v2Z" /></svg>
+                <input name="password" type="password" autocomplete="current-password" minlength="8" required />
+              </span>
+            </label>
+            <button class="auth-submit" type="submit">Entrar</button>
+          </form>
+          <p class="auth-message" id="authMessage" role="status"></p>
+          <small class="auth-restricted">© 2026 ERP Emisión · Acceso restringido.</small>
+        </div>
+      </div>
+    </section>
+
+    <nav class="app-nav" aria-label="Herramientas principales">
+      <a class="app-nav__brand" href="index.html">Herramientas Vida</a>
+      <div class="app-nav__links">
+        <a class="app-nav__link" href="index.html">Justificador</a>
+        <a class="app-nav__link" href="cruce-datos.html">Cruce de datos</a>
+        <div class="app-nav__group">
+          <button class="app-nav__group-toggle" type="button" aria-expanded="false" aria-controls="app-nav-cotizadores">
+            <span class="app-nav__label">Cotizadores</span>
+          </button>
+          <div class="app-nav__submenu" id="app-nav-cotizadores" hidden>
+            <a class="app-nav__sublink" href="cotizador.html">Cotizador RC</a>
+            <a class="app-nav__sublink" href="cotizador-productos-cerrados.html">Productos Cerrados</a>
+            <a class="app-nav__sublink" href="macro-pesados.html">Macro Pesados</a>
+          </div>
+        </div>
+        <a class="app-nav__link" href="usuarios.html" aria-current="page" data-admin-only hidden>Usuarios</a>
+      </div>
+    </nav>
+
+    <header class="users-header">
+      <div>
+        <h1>Usuarios</h1>
+        <p>Administra las cuentas y sus permisos de acceso.</p>
+      </div>
+      <div class="users-header__side">
+        <div class="users-total"><span>Total usuarios</span><strong id="usersTotal">0</strong><small id="usersActive">0 activos</small></div>
+        <div class="auth-user" id="authUser" hidden>
+          <span id="authUserName"></span>
+          <span class="auth-user__role" id="authUserRole"></span>
+          <button class="auth-user__logout" id="authLogout" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="users-layout">
+      <section class="users-card users-editor" aria-labelledby="userFormTitle">
+        <div class="users-card__heading">
+          <div><h2 id="userFormTitle">Crear nuevo usuario</h2><p id="userFormHint">Registra una cuenta y define sus módulos disponibles.</p></div>
+        </div>
+        <form id="userForm" class="users-form">
+          <input type="hidden" name="userId" />
+          <div class="users-form__grid">
+            <label>Nombre de usuario<input name="username" type="text" placeholder="cristian" pattern="[A-Za-z0-9._-]{3,32}" minlength="3" maxlength="32" autocomplete="off" required /><small>Ingresará escribiendo este nombre.</small></label>
+            <label>Nombre completo<input name="fullName" type="text" placeholder="Cristian Heredia" maxlength="100" required /></label>
+            <label>Contraseña<input name="password" type="password" minlength="8" autocomplete="new-password" required /><small id="passwordHint">Mínimo 8 caracteres.</small></label>
+            <label>Rol<select name="role"><option value="consulta">Usuario de consulta</option><option value="editor">Editor</option><option value="administrador">Administrador</option></select></label>
+            <label class="users-active"><input name="isActive" type="checkbox" checked /> Usuario activo</label>
+          </div>
+
+          <fieldset class="permissions-fieldset">
+            <legend>Permisos de acceso a módulos</legend>
+            <div class="permissions-grid">
+              <fieldset class="permission-group">
+                <legend>Herramientas</legend>
+                <label><input type="checkbox" name="permissions" value="justificador" /><span>Justificador</span></label>
+              </fieldset>
+              <fieldset class="permission-group">
+                <legend>Cotizadores</legend>
+                <label><input type="checkbox" name="permissions" value="cotizador_rc" /><span>Cotizador RC</span></label>
+                <label><input type="checkbox" name="permissions" value="productos_cerrados" /><span>Productos cerrados</span></label>
+                <label class="permission-child"><input type="checkbox" name="permissions" value="parametrizar_productos_cerrados" aria-label="Parametrización de Productos cerrados" /><span>Parametrización</span></label>
+                <label><input type="checkbox" name="permissions" value="macro_pesados" /><span>Macro pesados</span></label>
+              </fieldset>
+              <fieldset class="permission-group">
+                <legend>Conciliación</legend>
+                <label><input type="checkbox" name="permissions" value="cruce_datos" checked /><span>Cruce de datos</span></label>
+              </fieldset>
+              <fieldset class="permission-group">
+                <legend>Administración</legend>
+                <label><input type="checkbox" name="permissions" value="usuarios" disabled /><span>Gestión de usuarios</span></label>
+                <p class="permission-group__note">La gestión de usuarios requiere el rol Administrador.</p>
+              </fieldset>
+            </div>
+          </fieldset>
+
+          <p class="users-status" id="userFormStatus" role="status" aria-live="polite"></p>
+          <div class="users-form__actions">
+            <button class="users-button users-button--secondary" id="cancelEdit" type="button" hidden>Cancelar edición</button>
+            <button class="users-button users-button--primary" id="saveUser" type="submit">Crear usuario</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="users-card users-list" aria-labelledby="usersListTitle">
+        <div class="users-list__heading">
+          <div><h2 id="usersListTitle">Usuarios registrados</h2><p>Consulta sus accesos o edita una cuenta.</p></div>
+          <button class="users-button users-button--secondary" id="refreshUsers" type="button">Actualizar</button>
+        </div>
+        <div class="users-table-wrap" tabindex="0" role="region" aria-label="Lista de usuarios y accesos">
+          <table class="users-table">
+            <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Accesos</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+            <tbody id="usersTableBody"><tr><td colspan="5" class="users-empty">Cargando usuarios…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="users-status" id="usersListStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+    <script defer src="public/js/config/supabase.js?v=20261130043359966"></script>
+    <script defer src="public/js/services/private-storage.js?v=20261130043359966"></script>
+<script defer src="public/js/services/admin-mfa.js?v=20261130043359966"></script>
+<script defer src="public/js/services/auth.js?v=20261130043359966"></script>
+    <script defer src="public/js/services/users-repository.js?v=20261130043359966"></script>
+    <script defer src="public/js/modules/usuarios.js?v=20261130043359966"></script>
+  </body>
+</html>
+

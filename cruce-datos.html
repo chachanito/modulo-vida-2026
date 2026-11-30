@@ -1,42 +1,127 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="auth-pending auth-validating">
   <head>
     <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://eqpbydntbreruahbfzle.supabase.co wss://eqpbydntbreruahbfzle.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:">
+<meta name="referrer" content="no-referrer">
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <title>Conciliador de Créditos V36 | Local</title>
-    <link href="public/estilo/navigation.css?v=20261124-16" rel="stylesheet" />
+    <link href="public/estilo/navigation.css?v=20261130043359966" rel="stylesheet" />
     <link
-      href="public/estilo/page-headers.css?v=20261124-16"
+      href="public/estilo/page-headers.css?v=20261130043359966"
       rel="stylesheet"
     />
-    <script src="public/js/pages/theme.js?v=20261124-16"></script>
+    <script src="public/js/pages/theme.js?v=20261130043359966"></script>
+    <script defer src="public/js/config/modules.js?v=20261130043359966"></script>
     <script
       defer=""
-      src="public/js/pages/navigation.js?v=20261125-1058"
+      src="public/js/pages/navigation.js?v=20261130043359966"
     ></script>
     <!-- SECCIÓN 1: ESTILOS GENERALES Y APARIENCIA -->
     <link
-      href="public/estilo/modules/cruce-datos/base.css?v=20261126-37"
+      href="public/estilo/modules/cruce-datos/base.css?v=20261130043359966"
       rel="stylesheet"
     />
     <link
-      href="public/estilo/modules/cruce-datos/theme.css?v=20261126-37"
+      href="public/estilo/modules/cruce-datos/theme.css?v=20261130043359966"
       rel="stylesheet"
     />
     <link
-      href="public/estilo/modules/cruce-datos/data-input.css?v=20261126-37"
+      href="public/estilo/modules/cruce-datos/data-input.css?v=20261130043359966"
       rel="stylesheet"
     />
     <link
-      href="public/estilo/modules/cruce-datos/policies.css?v=20261126-37"
+      href="public/estilo/modules/cruce-datos/policies.css?v=20261130043359966"
       rel="stylesheet"
     />
     <link
-      href="public/estilo/modules/cruce-datos/documents.css?v=20261126-37"
+      href="public/estilo/modules/cruce-datos/documents.css?v=20261130043359966"
+      rel="stylesheet"
+    />
+    <link
+      href="public/estilo/components/auth.css?v=20261130043359966"
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body data-required-permission="cruce_datos">
+    <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+      <div class="auth-shell">
+        <div class="auth-intro">
+          <span class="auth-kicker">ERP EMISIÓN</span>
+          <h1 id="authTitle">Acceso seguro</h1>
+          <p>
+            Ingresa con tu usuario autorizado para trabajar en las herramientas
+            del sistema.
+          </p>
+          <div class="auth-features" aria-label="Características del sistema">
+            <div>
+              <strong>Conciliación</strong>
+              <span>Cruce y validación de datos</span>
+            </div>
+            <div>
+              <strong>Control</strong>
+              <span>Roles y permisos seguros</span>
+            </div>
+            <div>
+              <strong>Respaldo</strong>
+              <span>Catálogos y documentos</span>
+            </div>
+          </div>
+        </div>
+        <div class="auth-card">
+          <span class="auth-kicker auth-kicker--secure">ACCESO SEGURO</span>
+          <h2>Iniciar sesión</h2>
+          <p class="auth-card__intro">Usa tus credenciales para entrar.</p>
+          <div class="auth-setup" id="authSetup" hidden>
+            La conexión con Supabase no está configurada correctamente.
+          </div>
+          <form class="auth-form" id="authLoginForm">
+            <label>
+              <span>Nombre de usuario</span>
+              <span class="auth-input">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9a8 8 0 0 1 16 0H4Z"
+                  />
+                </svg>
+                <input
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="admin@erp"
+                  minlength="3"
+                  maxlength="36"
+                  pattern="[A-Za-z0-9._@-]+"
+                  required
+                />
+              </span>
+            </label>
+            <label>
+              <span>Contraseña segura</span>
+              <span class="auth-input">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm3 0h4V8a2 2 0 1 0-4 0v2Z"
+                  />
+                </svg>
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  minlength="8"
+                  required
+                />
+              </span>
+            </label>
+            <button class="auth-submit" type="submit">
+              Entrar <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p class="auth-message" id="authMessage" role="status"></p>
+          <small class="auth-restricted">© 2026 ERP Emisión · Acceso restringido.</small>
+        </div>
+      </div>
+    </section>
     <nav aria-label="Herramientas principales" class="app-nav">
       <a class="app-nav__brand" href="index.html"> Herramientas Vida </a>
       <div class="app-nav__links">
@@ -79,7 +164,14 @@
           Comparaci&oacute;n, asegurabilidad y conciliaci&oacute;n de totales
         </p>
       </div>
-      <span class="top__badge">Catálogo protegido con clave local</span>
+      <span class="top__badge">Acceso protegido con Supabase</span>
+      <div class="auth-user" id="authUser" hidden>
+        <span id="authUserName"></span>
+        <span class="auth-user__role" id="authUserRole"></span>
+        <button class="auth-user__logout" id="authLogout" type="button">
+          Cerrar sesión
+        </button>
+      </div>
     </header>
     <!-- SECCIÓN 2: ENCABEZADO Y NAVEGACIÓN -->
     <main class="wrap">
@@ -550,7 +642,7 @@
                 class="secondary template-link"
                 id="templateActual"
                 download="PLANTILLA_ACTUAL_SIN_POLIZA.xlsx"
-                href="public/templates/Plantilla_ACTUAL.xlsx"
+                href="public/templates/Plantilla_ACTUAL.xlsx?v=20261130043359966"
                 >⬇ Descargar plantilla ACTUAL (.xlsx)</a
               >
             </div>
@@ -581,7 +673,7 @@
                 class="secondary template-link"
                 id="templatePrevious"
                 download="PLANTILLA_MES_ANTERIOR_SIN_POLIZA.xlsx"
-                href="public/templates/Plantilla_MES_ANTERIOR.xlsx"
+                href="public/templates/Plantilla_MES_ANTERIOR.xlsx?v=20261130043359966"
                 >⬇ Descargar plantilla MES ANTERIOR (.xlsx)</a
               >
             </div>
@@ -951,14 +1043,27 @@
       <strong> Cristian Heredia </strong>
       &middot; Emisi&oacute;n Nacional
     </footer>
-    <script src="public/js/vendor/jszip-3.10.1.min.js"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"
+    ></script>
+    <script defer src="public/js/config/supabase.js?v=20261130043359966"></script>
+    <script defer src="public/js/services/private-storage.js?v=20261130043359966"></script>
+<script defer src="public/js/services/admin-mfa.js?v=20261130043359966"></script>
+<script
+      defer
+      src="public/js/services/auth.js?v=20261130043359966"
+    ></script>
+    <script src="public/js/vendor/jszip-3.10.1.min.js?v=20261130043359966"></script>
     <!-- Módulos del Conciliador: el orden conserva sus dependencias compartidas. -->
-    <script src="public/js/modules/cruce-datos/core.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/policies.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/parameters.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/data-input.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/reconciliation.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/exports-workspace.js?v=20261126-37"></script>
-    <script src="public/js/modules/cruce-datos/documents.js?v=20261126-37"></script>
+    <script src="public/js/domain/reconciliation.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/core.js?v=20261130043359966"></script>
+    <script src="public/js/core/policy-validation.js?v=20261130043359966" defer></script>
+<script src="public/js/modules/cruce-datos/policies.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/parameters.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/data-input.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/reconciliation.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/exports-workspace.js?v=20261130043359966"></script>
+    <script src="public/js/modules/cruce-datos/documents.js?v=20261130043359966"></script>
   </body>
 </html>

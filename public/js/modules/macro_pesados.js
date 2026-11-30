@@ -3,6 +3,8 @@
 // ============================================================
 let volumeDiscounts = JSON.parse(JSON.stringify(DEFAULT_VOLUME_DISCOUNTS));
 let rates = Object.fromEntries(Object.entries(ORIGINAL_RATES).map(([age, r]) => [age, { bands: r.multiFlat !== null ? [{ min: 0, max: 180000, rate: r.multiFlat }] : r.bands.map((rate, i) => ({ min: [0, 20001, 50001, 100001][i], max: [20000.99, 50000.99, 100000.99, 180000][i], rate })) }])), hinoRates = JSON.parse(JSON.stringify(ORIGINAL_HINO)), vehicles = [], adminUnlocked = false, pendingTab = null;
+let catalogBrands = [...BRANDS];
+let catalogIsRemote = false;
 // ============================================================
 // 3. UTILIDADES, FORMATO Y VALIDACIONES GENERALES
 // ============================================================
@@ -10,7 +12,13 @@ const $ = id => document.getElementById(id), money = n => Number(n || 0).toLocal
 // ============================================================
 // 4. NAVEGACION Y MENSAJES DEL SISTEMA
 // ============================================================
-function status(t, err = false) { $('status').textContent = t; $('status').className = 'notice' + (err ? ' error' : ''); }
+function status(t, err = false) {
+    const source = catalogIsRemote
+        ? ' Catálogo sincronizado con Supabase.'
+        : ' Catálogo local de respaldo.';
+    $('status').textContent = t + source;
+    $('status').className = 'notice' + (err ? ' error' : '');
+}
 // ============================================================
 // 5. CALCULO DE ANTIGUEDAD Y TASAS POR MARCA
 // ============================================================
@@ -63,7 +71,7 @@ function saveVehicleEdit(i) {
         return status('Los extras no pueden ser negativos.', true);
     const total = round2(insured + extra), q = quoteRate(v.brand, v.age, total);
     if (!q)
-        return status(`No existe una tasa configurada para ${v.brand}, antigüedad ${v.age} y valor asegurado ${fmt(total)}. No se guardaron los cambios.`, true);
+        return status(`No existe una tasa configurada para ${v.brand}, antigüedad ${esc(v.age)} y valor asegurado ${fmt(total)}. No se guardaron los cambios.`, true);
     vehicles[i] = { ...v, insured, extra, total, multi: q.multi, hino: q.hino, base: q.base, rate: q.rate, premium: round2(total * q.rate / 100) };
     render();
     status(`Vehículo ${i + 1} actualizado. Se recalcularon suma asegurada, tasa y prima.`);
@@ -78,7 +86,7 @@ function clearVehicles() {
         return;
     vehicles = [];
     // Evita que una cotización guardada anteriormente vuelva a cargar los vehículos eliminados.
-    localStorage.removeItem('stor_quote_draft_v2');
+    window.ERPPrivateStorage.removeItem('stor_quote_draft_v2');
     if (typeof bulkPending !== 'undefined') bulkPending = [];
     if ($('bulkPaste')) $('bulkPaste').value = '';
     if ($('bulkPreviewRows')) $('bulkPreviewRows').innerHTML = '';
@@ -129,13 +137,13 @@ function render() {
     $('socialCampesino').textContent = fmt(f.campesino);
     $('derechosEmision').textContent = fmt(f.rights);
     $('iva').textContent = fmt(f.iva);
-    $('dashRows').innerHTML = vehicles.length ? vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${v.year}</td><td>${v.age}</td><td>${fmt(v.total)}</td><td>${pct(v.rate)}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td></tr>`).join('') : '<tr><td colspan="8">Aún no hay vehículos ingresados.</td></tr>';
+    $('dashRows').innerHTML = vehicles.length ? vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${esc(v.year)}</td><td>${esc(v.age)}</td><td>${fmt(v.total)}</td><td>${pct(v.rate)}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td></tr>`).join('') : '<tr><td colspan="8">Aún no hay vehículos ingresados.</td></tr>';
     $('vehicleCount').textContent = vehicles.length + ' registros';
-    $('vehicleRows').innerHTML = vehicles.length ? vehicles.map((v, i) => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${i + 1}</td><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${v.year}</td><td>${v.age}</td><td><input class="edit-money" id="edit-insured-${i}" type="text" inputmode="decimal" value="${money(v.insured)}" aria-label="Valor asegurado vehículo ${i + 1}"></td><td><input class="edit-money" id="edit-extra-${i}" type="text" inputmode="decimal" value="${money(v.extra)}" aria-label="Extras vehículo ${i + 1}"></td><td>${fmt(v.total)}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td><td><div class="row-actions"><button type="button" onclick="saveVehicleEdit(${i})">Actualizar</button><button class="danger" onclick="removeVehicle(${i})">Quitar</button></div></td></tr>`).join('') : '<tr><td colspan="11">Agrega el primer vehículo.</td></tr>';
+    $('vehicleRows').innerHTML = vehicles.length ? vehicles.map((v, i) => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${i + 1}</td><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${esc(v.year)}</td><td>${esc(v.age)}</td><td><input class="edit-money" id="edit-insured-${i}" type="text" inputmode="decimal" value="${money(v.insured)}" aria-label="Valor asegurado vehículo ${i + 1}"></td><td><input class="edit-money" id="edit-extra-${i}" type="text" inputmode="decimal" value="${money(v.extra)}" aria-label="Extras vehículo ${i + 1}"></td><td>${fmt(v.total)}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td><td><div class="row-actions"><button type="button" data-save-vehicle="${i}">Actualizar</button><button class="danger" data-remove-vehicle="${i}">Quitar</button></div></td></tr>`).join('') : '<tr><td colspan="11">Agrega el primer vehículo.</td></tr>';
     $('resCount').textContent = vehicles.length;
     $('resSum').textContent = fmt(total);
     $('resPremium').textContent = fmt(f.total);
-    $('resultsRows').innerHTML = vehicles.length ? vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${v.year}</td><td>${v.age}</td><td>${fmt(v.total)}</td><td>${pct(v.multi)}</td><td>${pct(adjustedRate(v))}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td><td class="good">OK</td></tr>`).join('') : '<tr><td colspan="11">Sin resultados.</td></tr>';
+    $('resultsRows').innerHTML = vehicles.length ? vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino-selected' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${esc(v.year)}</td><td>${esc(v.age)}</td><td>${fmt(v.total)}</td><td>${pct(v.multi)}</td><td>${pct(adjustedRate(v))}</td><td>${fmt(v.total * adjustedRate(v) / 100)}</td><td class="good">OK</td></tr>`).join('') : '<tr><td colspan="11">Sin resultados.</td></tr>';
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 // ============================================================
@@ -150,7 +158,7 @@ function saveVolumeDiscountInputs() { const next = {}; let invalid = false; docu
     status('Revisa los tramos: cantidades enteras únicas entre 0 y 150 y descuentos entre 0% y 100%.', true);
     return;
 } volumeDiscounts = next; try {
-    localStorage.setItem('stor_volume_discounts_v1', JSON.stringify(volumeDiscounts));
+    window.ERPPrivateStorage.setItem('stor_volume_discounts_v1', JSON.stringify(volumeDiscounts));
     render();
     status('Descuentos por cantidad guardados correctamente.');
 }
@@ -241,7 +249,7 @@ function saveRateInputs() {
     rates = newRates;
     hinoRates = newHino;
     try {
-        localStorage.setItem('stor_multimarca_rates_v2', JSON.stringify({ rates, hinoRates }));
+        window.ERPPrivateStorage.setItem('stor_multimarca_rates_v2', JSON.stringify({ rates, hinoRates }));
         status('Parametrización guardada: años, rangos y tasas actualizados en este navegador.');
     }
     catch (e) {
@@ -310,16 +318,16 @@ function addMultiRangeForAge(age, detail) {
     detail.querySelector('summary .year-summary-value').textContent = `${detail.querySelectorAll('[data-multi-row]').length} rango(s) de valor asegurado`;
 }
 function restoreRates() { if (!confirm('¿Restaurar los valores originales de la hoja STOR MULTIMARCA?'))
-    return; rates = Object.fromEntries(Object.entries(ORIGINAL_RATES).map(([age, r]) => [age, { bands: r.multiFlat !== null ? [{ min: 0, max: 180000, rate: r.multiFlat }] : r.bands.map((rate, i) => ({ min: [0, 20001, 50001, 100001][i], max: [20000.99, 50000.99, 100000.99, 180000][i], rate })) }])); hinoRates = JSON.parse(JSON.stringify(ORIGINAL_HINO)); localStorage.removeItem('stor_multimarca_rates_v2'); renderRates(); recalcVehicles(); render(); status('Se restauraron las tasas originales.'); }
+    return; rates = Object.fromEntries(Object.entries(ORIGINAL_RATES).map(([age, r]) => [age, { bands: r.multiFlat !== null ? [{ min: 0, max: 180000, rate: r.multiFlat }] : r.bands.map((rate, i) => ({ min: [0, 20001, 50001, 100001][i], max: [20000.99, 50000.99, 100000.99, 180000][i], rate })) }])); hinoRates = JSON.parse(JSON.stringify(ORIGINAL_HINO)); window.ERPPrivateStorage.removeItem('stor_multimarca_rates_v2'); renderRates(); recalcVehicles(); render(); status('Se restauraron las tasas originales.'); }
 // ============================================================
 // 10. ACCESO Y SEGURIDAD DE PARAMETRIZACION
 // ============================================================
 const ADMIN_KEY = 'stor_admin_password_v2';
 async function digest(pass, salt) { let b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pass)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-function requestAdmin() { return new Promise(resolve => { pendingTab = 'config'; let first = !localStorage.getItem(ADMIN_KEY); $('adminTitle').textContent = first ? 'Crear contraseña de administrador' : 'Acceso de administrador'; $('adminHint').textContent = first ? 'Crea una contraseña privada de al menos 8 caracteres.' : 'Ingresa la contraseña para editar las tasas.'; $('confirmBox').hidden = !first; $('adminPassword').value = ''; $('adminConfirm').value = ''; $('adminError').textContent = ''; $('adminOverlay').hidden = false; $('adminPassword').focus(); window.adminResolve = resolve; }); }
+function requestAdmin() { return new Promise(resolve => { pendingTab = 'config'; let first = !window.ERPPrivateStorage.getItem(ADMIN_KEY); $('adminTitle').textContent = first ? 'Crear contraseña de administrador' : 'Acceso de administrador'; $('adminHint').textContent = first ? 'Crea una contraseña privada de al menos 8 caracteres.' : 'Ingresa la contraseña para editar las tasas.'; $('confirmBox').hidden = !first; $('adminPassword').value = ''; $('adminConfirm').value = ''; $('adminError').textContent = ''; $('adminOverlay').hidden = false; $('adminPassword').focus(); window.adminResolve = resolve; }); }
 $('adminCancel').onclick = () => { $('adminOverlay').hidden = true; window.adminResolve?.(false); };
 $('adminForm').onsubmit = async (e) => { e.preventDefault(); try {
-    let pass = $('adminPassword').value, stored = localStorage.getItem(ADMIN_KEY);
+    let pass = $('adminPassword').value, stored = window.ERPPrivateStorage.getItem(ADMIN_KEY);
     if (!stored) {
         if (pass.length < 8)
             throw Error('La contraseña debe tener al menos 8 caracteres.');
@@ -327,7 +335,7 @@ $('adminForm').onsubmit = async (e) => { e.preventDefault(); try {
             throw Error('Las contraseñas no coinciden.');
         let salt = crypto.getRandomValues(new Uint8Array(16));
         let s = [...salt].map(x => x.toString(16).padStart(2, '0')).join('');
-        localStorage.setItem(ADMIN_KEY, JSON.stringify({ salt: s, hash: await digest(pass, s) }));
+        window.ERPPrivateStorage.setItem(ADMIN_KEY, JSON.stringify({ salt: s, hash: await digest(pass, s) }));
     }
     else {
         let o = JSON.parse(stored);
@@ -370,7 +378,8 @@ $('addMultiRange').onclick = addMultiRangeRow;
 $('resetRates').onclick = restoreRates;
 $('exportCsv').onclick = exportCSV;
 $('exportCsv2').onclick = exportCSV;
-$('saveSummary').onclick = () => { localStorage.setItem('stor_summary_v1', JSON.stringify({ discount: $('discount').value, increase: $('increase').value, patrimonial: $('patrimonial').value, lucro: $('lucro').value })); status('Preferencias del resumen guardadas.'); };
+$('vehicleRows').addEventListener('click', event => { const save = event.target.closest('[data-save-vehicle]'); const remove = event.target.closest('[data-remove-vehicle]'); if (save) saveVehicleEdit(Number(save.dataset.saveVehicle)); if (remove) removeVehicle(Number(remove.dataset.removeVehicle)); });
+$('saveSummary').onclick = () => { window.ERPPrivateStorage.setItem('stor_summary_v1', JSON.stringify({ discount: $('discount').value, increase: $('increase').value, patrimonial: $('patrimonial').value, lucro: $('lucro').value })); status('Preferencias del resumen guardadas.'); };
 function openExecutivePicker() { if (vehicles.length < 3) {
     status('El PDF solo se puede generar cuando existan 3 o más vehículos ingresados.', true);
     return;
@@ -392,14 +401,14 @@ function clearClientData(){
 // 11. GUARDAR Y RECUPERAR COTIZACIONES
 // ============================================================
 function saveDraft() { const clientFields = ['clientId', 'clientName', 'broker', 'clientEmail', 'clientPhone', 'clientCity', 'startDate', 'endDate']; const clientData = Object.fromEntries(clientFields.map(id => [id, $(id).value])); const data = { vehicles, clientData, discount: $('discount').value, increase: $('increase').value, patrimonial: $('patrimonial').value, lucro: $('lucro').value, savedAt: new Date().toISOString() }; try {
-    localStorage.setItem('stor_quote_draft_v2', JSON.stringify(data));
+    window.ERPPrivateStorage.setItem('stor_quote_draft_v2', JSON.stringify(data));
     status('Cotización guardada en este navegador. Puedes volver y continuar agregando vehículos.');
 }
 catch (e) {
     status('No se pudo guardar la cotización en este navegador.', true);
 } }
 function restoreDraft() { try {
-    const d = JSON.parse(localStorage.getItem('stor_quote_draft_v2') || 'null');
+    const d = JSON.parse(window.ERPPrivateStorage.getItem('stor_quote_draft_v2') || 'null');
     if (!d)
         return;
     vehicles = Array.isArray(d.vehicles) ? d.vehicles : [];
@@ -423,7 +432,7 @@ function generatePDF(executiveName) {
     if (vehicles.length < 3)
         return status('El PDF solo se puede generar cuando existan 3 o más vehículos ingresados.', true);
     const f = financials();
-    const rows = vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${v.year}</td><td>${esc(v.plate)}</td><td>${fmt(v.insured)}</td><td>${fmt(v.extra)}</td><td>${fmt(v.total)}</td></tr>`).join('');
+    const rows = vehicles.map(v => `<tr class="${v.brand === 'HINO' ? 'hino' : ''}"><td>${esc(v.brand)}</td><td>${esc(v.model)}</td><td>${esc(v.year)}</td><td>${esc(v.plate)}</td><td>${fmt(v.insured)}</td><td>${fmt(v.extra)}</td><td>${fmt(v.total)}</td></tr>`).join('');
     const summaryRows = [
         ['TASA PROMEDIO APLICADA', pct(f.avgRate)],
         ['PRIMA NETA', fmt(f.net)],
@@ -506,10 +515,11 @@ function generatePDF(executiveName) {
  <table class="summary"><tbody>${summaryRows}</tbody></table>
  <div class="coverage-title">COBERTURAS ADICIONALES</div>
  ${coverageHtml}
- <script>window.onload=()=>window.print()<\/script></body></html>`.replace("__EXECUTIVE_NAME__", "Ejecutiva Comercial: " + esc(executiveName));
+</body></html>`.replace("__EXECUTIVE_NAME__", "Ejecutiva Comercial: " + esc(executiveName));
     const w = window.open('', '_blank');
     if (!w)
         return status('Permite las ventanas emergentes para generar el PDF.', true);
+    w.addEventListener('load', () => w.print(), { once: true });
     w.document.open();
     w.document.write(html);
     w.document.close();
@@ -518,25 +528,68 @@ function generatePDF(executiveName) {
 // 13. EXPORTACION DE INFORMACION
 // ============================================================
 function exportCSV() { if (!vehicles.length)
-    return status('No hay vehículos para exportar.', true); let headers = ['MARCA', 'MODELO', 'PLACA', 'AÑO', 'ANTIGÜEDAD', 'VALOR ASEGURADO', 'EXTRAS', 'TOTAL ASEGURADO', 'TASA MULTIMARCA %', 'TASA HINO %', 'TASA BASE %', 'DESCUENTO PUNTOS', 'AUMENTO PUNTOS', 'DESCUENTO POR CANTIDAD %', 'TASA APLICADA %', 'PRIMA']; let rows = vehicles.map(v => [v.brand, v.model, v.plate, v.year, v.age, v.insured, v.extra, v.total, v.multi, v.hino, v.base, $('discount').value, $('increase').value, countVolumeDiscount(), adjustedRate(v), (v.total * adjustedRate(v) / 100).toFixed(2)]); let csv = '\ufeff' + [headers, ...rows].map(row => row.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n'); let url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = url; a.download = 'MACRO_PESADOS_cotizacion.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
+    return status('No hay vehículos para exportar.', true); let headers = ['MARCA', 'MODELO', 'PLACA', 'AÑO', 'ANTIGÜEDAD', 'VALOR ASEGURADO', 'EXTRAS', 'TOTAL ASEGURADO', 'TASA MULTIMARCA %', 'TASA HINO %', 'TASA BASE %', 'DESCUENTO PUNTOS', 'AUMENTO PUNTOS', 'DESCUENTO POR CANTIDAD %', 'TASA APLICADA %', 'PRIMA']; let rows = vehicles.map(v => [v.brand, v.model, v.plate, v.year, v.age, v.insured, v.extra, v.total, v.multi, v.hino, v.base, $('discount').value, $('increase').value, countVolumeDiscount(), adjustedRate(v), (v.total * adjustedRate(v) / 100).toFixed(2)]); let csv = '\ufeff' + [headers, ...rows].map(row => row.map(x => '"' + (typeof x === 'string' && /^[\s]*[=+@-]/.test(x) ? "'" + x : String(x ?? '')).replace(/"/g, '""') + '"').join(';')).join('\r\n'); let url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = url; a.download = 'MACRO_PESADOS_cotizacion.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
 // ============================================================
 // 14. INICIALIZACION DEL SISTEMA
 // ============================================================
-function init() { try {
-    let vd = JSON.parse(localStorage.getItem('stor_volume_discounts_v1') || 'null');
-    if (vd && typeof vd === 'object')
-        volumeDiscounts = vd;
-    let saved = JSON.parse(localStorage.getItem('stor_multimarca_rates_v2') || 'null');
-    if (saved?.rates && saved?.hinoRates) {
-        rates = Object.fromEntries(Object.entries(saved.rates).map(([age, r]) => [age, { bands: Array.isArray(r.bands) ? ((r.bands[0] && typeof r.bands[0] === 'object') ? r.bands : r.bands.map((rate, i) => ({ min: [0, 20001, 50001, 100001][i], max: [20000.99, 50000.99, 100000.99, 180000][i], rate }))).filter(b => b && Number.isFinite(Number(b.rate))) : [{ min: 0, max: 180000, rate: r.multiFlat }] }]));
-        hinoRates = saved.hinoRates;
-    }
-    let pref = JSON.parse(localStorage.getItem('stor_summary_v1') || '{}');
-    for (let [k, id] of [['discount', 'discount'], ['increase', 'increase'], ['patrimonial', 'patrimonial'], ['lucro', 'lucro']])
-        if (pref[k] !== undefined)
-            $(id).value = pref[k];
+function populateBrandOptions() {
+    const select = $('brand');
+    const current = select.value;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Seleccionar marca';
+    const options = catalogBrands.map((brand) => {
+        const option = document.createElement('option');
+        option.value = brand;
+        option.textContent = brand;
+        return option;
+    });
+    select.replaceChildren(placeholder, ...options);
+    if (catalogBrands.includes(current)) select.value = current;
 }
-catch (e) { } renderRates(); renderVolumeDiscounts(); restoreDraft(); render(); updatePreview(); }
+
+async function init() {
+    const fallback = {
+        brands: [...BRANDS],
+        rates,
+        hinoRates,
+        volumeDiscounts,
+    };
+    if (window.ERPCatalogs) {
+        const loaded = await window.ERPCatalogs.loadMacroHeavy(fallback);
+        catalogBrands = loaded.brands;
+        rates = loaded.rates;
+        hinoRates = loaded.hinoRates;
+        volumeDiscounts = loaded.volumeDiscounts;
+        catalogIsRemote = window.ERP_CATALOG_SOURCE?.source === 'supabase';
+    }
+
+    try {
+        if (!catalogIsRemote) {
+            const vd = JSON.parse(window.ERPPrivateStorage.getItem('stor_volume_discounts_v1') || 'null');
+            if (vd && typeof vd === 'object') volumeDiscounts = vd;
+            const saved = JSON.parse(window.ERPPrivateStorage.getItem('stor_multimarca_rates_v2') || 'null');
+            if (saved?.rates && saved?.hinoRates) {
+                rates = Object.fromEntries(Object.entries(saved.rates).map(([age, r]) => [age, { bands: Array.isArray(r.bands) ? ((r.bands[0] && typeof r.bands[0] === 'object') ? r.bands : r.bands.map((rate, i) => ({ min: [0, 20001, 50001, 100001][i], max: [20000.99, 50000.99, 100000.99, 180000][i], rate }))).filter(b => b && Number.isFinite(Number(b.rate))) : [{ min: 0, max: 180000, rate: r.multiFlat }] }]));
+                hinoRates = saved.hinoRates;
+            }
+        }
+        const pref = JSON.parse(window.ERPPrivateStorage.getItem('stor_summary_v1') || '{}');
+        for (const [key, id] of [['discount', 'discount'], ['increase', 'increase'], ['patrimonial', 'patrimonial'], ['lucro', 'lucro']]) {
+            if (pref[key] !== undefined) $(id).value = pref[key];
+        }
+    } catch (_) { }
+
+    populateBrandOptions();
+    renderRates();
+    renderVolumeDiscounts();
+    restoreDraft();
+    render();
+    updatePreview();
+    status(catalogIsRemote
+        ? 'Catálogo y tarifas sincronizados con Supabase.'
+        : 'Catálogo local de respaldo cargado.');
+}
 // ============================================================
 // 15. CARGA MASIVA DESDE EXCEL (COPIAR Y PEGAR)
 // ============================================================
@@ -554,7 +607,7 @@ function parseBulkRows(raw) {
         map = { brand: find(['MARCA'], 0), model: find(['MODELO'], 1), plate: find(['PLACA'], 2), year: find(['AÑO', 'ANO', 'FABRICACION', 'FABRICACIÓN'], 3), insured: find(['VALOR ASEGURADO', 'VALOR ASEG.', 'SUMA ASEGURADA'], 4), extra: find(['EXTRAS'], 5) };
     }
     const start = hasHeader ? 1 : 0, rows = [], errors = [];
-    const known = new Map(BRANDS.map(b => [normBrand(b), b]));
+    const known = new Map(catalogBrands.map(b => [normBrand(b), b]));
     const usedPlates = new Set(vehicles.map(v => String(v.plate || '').trim().toUpperCase()).filter(Boolean));
     for (let idx = start; idx < lines.length; idx++) {
         const cells = lines[idx].split('\t');
