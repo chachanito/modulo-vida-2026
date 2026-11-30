@@ -1,5 +1,5 @@
 {
-  "release": "20261130043359966",
+  "release": "20261130044142929",
   "files": {
     "public/estilo/components/auth.css": "de8b21d3d25b292e1eac518704227a38dfe3da670391cddb995ad3b60f096226",
     "public/estilo/design-system.css": "c8b203315d7a6e5a33df53c3c8668437bd958b533ccad642e257374ffd13bf83",
@@ -40,7 +40,7 @@
     "public/js/modules/cotizador_rc.js": "6a3f690d6cdc70c52124feed12858fe19561755ffc010137d5359be447065d90",
     "public/js/modules/cruce-datos/core.js": "ba52198800cbaea6b1cefd2416df4dba6946b9c56eb478c2ad99539a2523afc5",
     "public/js/modules/cruce-datos/data-input.js": "d4f4e3c73534f4b5dbb9f844b931cc86fc0b0768e00030ac90bb1d8b8a9f2850",
-    "public/js/modules/cruce-datos/documents.js": "fd287cecd4de34986d6c8a67702bc548c77c957b4af9c2e2fff1734e354433de",
+    "public/js/modules/cruce-datos/documents.js": "556572efa252533b49344d684d65f0ce4d179b56a1de2b32985e9f2ecf8a2364",
     "public/js/modules/cruce-datos/exports-workspace.js": "3d97b6a5fc11428356650d2e98318acab39a05378fcb8888a229d3178bd87186",
     "public/js/modules/cruce-datos/parameters.js": "99d6826c1fc67dd19c50cc00fd5be1ce320c3d6865b00cc3bbcc5fdac44450c9",
     "public/js/modules/cruce-datos/policies.js": "2c652d3547cc5e31a05202e57a714a7e3b63322a51fde2dc055db471df2a75e5",
@@ -69,11 +69,11 @@
     "public/js/vendor/xlsx-0.20.3.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
     "public/templates/Plantilla_ACTUAL.xlsx": "b682f02c5b166a209a4c5c699cc6da3e55571a7f67c30442f244f056047a639d",
     "public/templates/Plantilla_MES_ANTERIOR.xlsx": "302ae5463554a7754c44c782ace86e24537a121497456655dc92b9def03794a0",
-    "cotizador-productos-cerrados.html": "7aceecda1eb3d21a205ff7c831c996a6dc8df1d1d9237685b2f5f30bfc1a99cd",
-    "cotizador.html": "5fa4a43ff5f7acb975a6454932fe43b5f27186db8123be63f594835eae98e388",
-    "cruce-datos.html": "94a95cac227765057bac0cd6779f09221d4118f93c8fa341d296f7f78292c15c",
-    "index.html": "d3b2427534aee4b20565c1c279795728c93c77820acdb746cfb3fde41828b403",
-    "macro-pesados.html": "b6d0b0a2492da39886433ea4c4e8634f040c9e87d28cade5d5ace5f952988f77",
-    "usuarios.html": "a8f4301766cf4c597885b31d3416301eb9390a9cbcab6328f402b9720aee37da"
+    "cotizador-productos-cerrados.html": "58c92f7d8e8a088096875c7513453b289d58f2881f266f9904589aa4c59ecbbc",
+    "cotizador.html": "3a07ba6b2245ea120506330483658c4065511a96abf8f1362176e44ffe0a23b6",
+    "cruce-datos.html": "afd2b1c2e9dfe09fd7a7fdce60191c00f03a86ff7eb6b57db5fba67c875d12e6",
+    "index.html": "3fa7b476b1a841d934acb9bb2855cc73a5d7f9cbdd6928cfe7aeadbed4e87792",
+    "macro-pesados.html": "1ddb4da0b12d26540e64221d50bace985666bf91f8cebcb616a273d87080ef55",
+    "usuarios.html": "ffbfcc8ca4b53400cc150b31f51d82502d863f962a52308b7f9a3e72f9752924"
   }
 }

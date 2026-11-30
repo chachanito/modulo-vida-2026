@@ -631,7 +631,7 @@ $("policyNew").addEventListener("click", pdfUpdateParamV34);
 document
   .querySelector('[data-tab="parametros"]')
   .addEventListener("click", pdfUpdateParamV34);
-pdfUpdateParamV34();
+// Initial rendering is scheduled below, after all V35 state is initialized.
 
 /* ===== V35 DOCUMENTOS: identidad PDF, anexos múltiples y respaldos portátiles ===== */
 const PDF_META_KEY_V35 = "conciliador_pdf_anexos_v35";
