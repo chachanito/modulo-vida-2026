@@ -43,6 +43,8 @@ jobs:
           console.log('PASS: huellas, catalogos vacios, CSP, SRI y configuracion remota');
           NODE
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Preparar sitio y version
         run: |
           mkdir _site
